@@ -1,0 +1,27 @@
+# Generierte Website – wird durch build.py erzeugt, nicht einchecken
+site/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Betriebssystem
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Deploy
+.env
+.env.local
+deploy.env

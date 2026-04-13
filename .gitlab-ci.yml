@@ -1,0 +1,42 @@
+# .gitlab-ci.yml – automatisches Deployment auf GitLab Pages
+#
+# GitLab baut den Blog bei jedem Push auf 'main' und veröffentlicht
+# ihn automatisch unter https://<nutzer>.gitlab.io/<projekt>
+
+image: python:3.12-slim
+
+stages:
+  - build
+  - deploy
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+
+build:
+  stage: build
+  script:
+    - pip install markdown --quiet
+    - python build.py --output public
+  artifacts:
+    paths:
+      - public
+    expire_in: 1 hour
+  only:
+    - main
+
+pages:
+  stage: deploy
+  script:
+    - echo "Deploying to GitLab Pages..."
+  artifacts:
+    paths:
+      - public
+  only:
+    - main
+  environment:
+    name: production
+    url: https://$CI_PAGES_DOMAIN
