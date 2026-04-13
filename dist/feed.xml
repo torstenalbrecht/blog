@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Mein Blog</title>
+    <link>.</link>
+    <description>Gedanken, Projekte und mehr.</description>
+    <language>de</language>
+    <managingEditor>mail@torstenalbrecht.com (Toddi Albrecht)</managingEditor>
+    <atom:link href="./feed.xml" rel="self" type="application/rss+xml"/>
+    <lastBuildDate>Sun, 15 Mar 2026 12:57:18 +0100</lastBuildDate>
+
+  <item>
+    <title>&quot;Hello World&quot;</title>
+    <link>2026-01-02_hello_world.html</link>
+    <guid isPermaLink="false">2026-01-02_hello_world.html</guid>
+    <pubDate>Fri, 10 Jan 2025 12:00:00 -0000</pubDate>
+    <description></description>
+    <author>mail@torstenalbrecht.com (Toddi Albrecht)</author>
+  </item>
+  </channel>
+</rss>

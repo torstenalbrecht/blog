@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projekte – Mein Blog</title>
+  
+  <link rel="alternate" type="application/rss+xml" title="Mein Blog" href="feed.xml">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #ffffff;
+      --surface:  #f5f5f5;
+      --border:   #e0e0e0;
+      --accent:   #111111;
+      --accent2:  #444444;
+      --text:     #222222;
+      --muted:    #888888;
+      --code-bg:  #f4f4f4;
+      --font-head: 'Playfair Display', Georgia, serif;
+      --font-body: 'Crimson Text', 'Times New Roman', serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 1.2rem; line-height: 1.75; min-height: 100vh; }
+
+    .site-wrap { max-width: 720px; margin: 0 auto; padding: 0 1.5rem; }
+
+    /* ── Header ── */
+    .site-header { border-bottom: 1px solid var(--border); padding: 2.5rem 0 2rem; margin-bottom: 4rem; text-align: center; }
+    .site-header a { text-decoration: none; }
+    .site-title { font-family: var(--font-head); font-size: 2.2rem; color: var(--accent); letter-spacing: -0.02em; display: inline-block; }
+    .site-title::after { content: '.'; color: var(--accent2); }
+    .site-desc { color: var(--muted); font-size: 0.95rem; margin-top: 0.3rem; font-family: var(--font-body); font-style: italic; }
+    nav { margin-top: 1.2rem; display: flex; gap: 1.5rem; justify-content: center; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase; font-family: var(--font-body); transition: color 0.2s; }
+    nav a:hover { color: var(--accent); }
+
+    /* ── Footer ── */
+    .site-footer { border-top: 1px solid var(--border); padding: 2rem 0 3rem; margin-top: 5rem; color: var(--muted); font-size: 0.875rem; text-align: center; font-family: var(--font-body); line-height: 2; }
+    .site-footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; transition: color 0.2s; }
+    .site-footer a:hover { color: var(--accent); }
+    .footer-sep { margin: 0 0.5em; opacity: 0.4; }
+
+    /* ── Post-Liste ── */
+    .post-list { list-style: none; }
+    .post-item { padding: 2.5rem 0; border-bottom: 1px solid var(--border); }
+    .post-item:first-child { border-top: 1px solid var(--border); }
+    .post-meta { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
+    .post-date { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.05em; }
+    .tag { display: inline-flex; align-items: center; gap: 0.3em; background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: 0.1em 0.6em; border-radius: 2px; font-size: 0.78rem; letter-spacing: 0.05em; text-transform: lowercase; }
+    .tag-icon { width: 0.95em; height: 0.95em; object-fit: contain; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+    .post-title-link { text-decoration: none; color: inherit; }
+    .post-title-link h2 { font-family: var(--font-head); font-size: 1.7rem; color: var(--accent); line-height: 1.25; margin-bottom: 0.6rem; transition: color 0.2s; }
+    .post-title-link:hover h2 { color: var(--accent2); }
+    .post-excerpt { color: var(--text); opacity: 0.8; font-style: italic; margin-bottom: 1rem; }
+    .read-more { color: var(--accent2); text-decoration: none; font-size: 0.9rem; letter-spacing: 0.05em; border-bottom: 1px solid transparent; transition: border-color 0.2s; }
+    .read-more:hover { border-color: var(--accent2); }
+
+    /* ── Artikel ── */
+    .post-header { margin-bottom: 3rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border); }
+    .post-header .post-meta { margin-bottom: 1rem; }
+    .post-header h1 { font-family: var(--font-head); font-size: clamp(2rem, 5vw, 3rem); color: var(--accent); line-height: 1.15; margin-bottom: 0.5rem; }
+    .post-header .post-author { color: var(--muted); font-style: italic; font-size: 1rem; }
+
+    /* ── Prosa ── */
+    .prose h1, .prose h2, .prose h3, .prose h4 { font-family: var(--font-head); color: var(--accent); margin: 2.2rem 0 0.8rem; line-height: 1.25; }
+    .prose h2 { font-size: 1.7rem; }
+    .prose h3 { font-size: 1.35rem; }
+    .prose p  { margin-bottom: 1.4rem; }
+    .prose a { color: var(--accent2); text-decoration: underline; text-underline-offset: 3px; }
+    .prose a:hover { color: var(--accent); }
+    .prose strong { color: var(--accent); font-weight: 600; }
+    .prose em { font-style: italic; color: var(--text); }
+    .prose ul, .prose ol { margin: 0 0 1.4rem 1.5rem; }
+    .prose li { margin-bottom: 0.3rem; }
+    .prose blockquote { border-left: 3px solid var(--accent2); margin: 2rem 0; padding: 0.8rem 1.5rem; background: var(--surface); color: var(--text); font-style: italic; }
+    .prose blockquote p { margin: 0; }
+    .prose code { font-family: var(--font-mono); font-size: 0.85em; background: var(--code-bg); color: #333; padding: 0.15em 0.45em; border-radius: 3px; }
+    .prose pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 1.2rem 1.5rem; overflow-x: auto; margin: 1.5rem 0; }
+    .prose pre code { background: none; padding: 0; color: #333; font-size: 0.88rem; }
+    .prose hr { border: none; border-top: 1px solid var(--border); margin: 3rem 0; }
+    .prose img { max-width: 100%; height: auto; border-radius: 4px; margin: 1.5rem 0; display: block; }
+    .prose figure { margin: 2rem 0; }
+    .prose figcaption { text-align: center; color: var(--muted); font-size: 0.9rem; font-style: italic; margin-top: 0.5rem; }
+
+    .back-link { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--muted); text-decoration: none; font-size: 0.9rem; margin-bottom: 3rem; transition: color 0.2s; }
+    .back-link:hover { color: var(--accent); }
+
+    @media (max-width: 600px) {
+      body { font-size: 1.05rem; }
+      .site-title { font-size: 1.7rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="site-wrap">
+    <header class="site-header">
+      <a href="index.html"><span class="site-title">Mein Blog</span></a>
+      <p class="site-desc">Gedanken, Projekte und mehr.</p>
+      <nav>
+        <a href="index.html">Startseite</a>
+        <a href="projekte.html">Projekte</a>
+      </nav>
+    </header>
+
+    <main>
+      <h1 class="page-title">Projekte</h1>
+      <p class="page-intro">Diese Seite ist noch in Arbeit. Hier werden bald Projekte vorgestellt.</p>
+
+      <style>
+        .page-title { font-family: var(--font-head); font-size: 2.5rem; margin-bottom: 1rem; color: var(--accent); }
+        .page-intro  { color: var(--muted); font-style: italic; }
+      </style>
+
+    </main>
+
+    <footer class="site-footer">
+      <a href="/cdn-cgi/l/email-protection#7803031a14171f271d151911140505">Reply via email</a><span class="footer-sep">&middot;</span><a href="feed.xml">Subscribe with RSS</a>
+      <br>No tracking. No cookies. No visit logs.
+      <br>&copy;2022–2026 Toddi Albrecht.
+  
