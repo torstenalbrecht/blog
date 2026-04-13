@@ -1,93 +1,212 @@
-# blog
+# Blog
 
+A static blog generator written in Python. Markdown in, HTML out — no frameworks, no database, no dependencies beyond the standard library and `markdown`.
 
+---
 
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Project Structure
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/torstenalbrecht/blog.git
-git branch -M main
-git push -uf origin main
+blog/
+├── build.py              ← Build script
+├── deploy.sh             ← Deploy script (LXD, GitLab Pages, Cloudflare Pages)
+├── deploy.env.example    ← Configuration template (copy to deploy.env)
+├── .gitignore
+├── .gitlab-ci.yml        ← Automatic GitLab Pages deployment via CI
+│
+├── posts/                ← Your blog posts as Markdown files
+│   ├── my-post.md        ← Simple post
+│   └── with-images/      ← Post with its own images
+│       ├── index.md
+│       └── photo.jpg
+│
+├── images/               ← Shared images available to all posts
+├── tags/                 ← Tag icons (filename = tag name, e.g. python.svg)
+├── templates/            ← HTML templates
+│   ├── base.html         ← Layout, CSS, header, footer
+│   ├── index.html        ← Post list page
+│   ├── post-item.html    ← Single item in the post list
+│   ├── post.html         ← Single post page
+│   ├── projekte.html     ← Projects page
+│   └── about.html        ← About page
+│
+└── dist/                 ← Generated website (created by build.py, not checked in)
 ```
 
-## Integrate with your tools
+---
 
-* [Set up project integrations](https://gitlab.com/torstenalbrecht/blog/-/settings/integrations)
+## Requirements
 
-## Collaborate with your team
+```bash
+pip install markdown
+```
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+---
 
-## Test and Deploy
+## Writing Posts
 
-Use the built-in continuous integration in GitLab.
+Create a `.md` file in `posts/` with a YAML frontmatter header:
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+```markdown
+---
+title: My Post Title
+date: 2026-03-13
+author: Your Name
+tags: [python, web]
+excerpt: A short description shown on the index page.
+---
 
-***
+Your content here.
+```
 
-# Editing this README
+### Posts with Images
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+For posts that need their own images, use a folder instead of a single file:
 
-## Suggestions for a good README
+```
+posts/
+└── my-post/
+    ├── index.md
+    ├── photo.jpg
+    └── diagram.png
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Reference images in Markdown like this:
 
-## Name
-Choose a self-explaining name for your project.
+```markdown
+![Alt text](my-post/photo.jpg)
+```
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+Shared images (available to all posts) go in `images/`:
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+```markdown
+![Alt text](images/logo.png)
+```
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+---
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+## Tag Icons
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+Drop an image into `tags/` — the filename must match the tag name:
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+```
+tags/
+├── python.svg     → matches tag "python"
+├── web.png        → matches tag "web"
+└── linux.svg      → matches tag "linux"
+```
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+SVG is recommended. For raster formats (PNG, JPG) use **32×32 px** minimum, **64×64 px** for retina screens.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+On macOS, resize with the built-in `sips` tool:
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+```bash
+sips -z 32 32 icon.png --out icon-32.png
+```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+---
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+## Building
+
+```bash
+python3 build.py                  # Build to dist/
+python3 build.py --output public  # Build to a custom directory
+```
+
+---
+
+## Deploying
+
+Copy the configuration template and fill in your details:
+
+```bash
+cp deploy.env.example deploy.env
+```
+
+Then deploy to your target:
+
+```bash
+./deploy.sh lxd          # rsync or scp to an SSH server
+./deploy.sh gitlab       # Push built HTML to gl-pages branch
+./deploy.sh cloudflare   # Wrangler push to Cloudflare Pages
+./deploy.sh all          # All three targets
+```
+
+### LXD / SSH Server
+
+Set `LXD_METHOD` in `deploy.env`:
+
+```bash
+LXD_METHOD=rsync   # Fast, only transfers changed files (default)
+LXD_METHOD=scp     # Simple, no rsync required on the server
+```
+
+### GitLab Pages (manual deploy)
+
+The `gitlab` target pushes the built site directly to a `gl-pages` branch — no CI pipeline needed:
+
+```bash
+./deploy.sh gitlab
+```
+
+On GitLab go to `Settings → Pages` and point it to the `gl-pages` branch.
+
+### GitLab Pages (automatic via CI)
+
+The included `.gitlab-ci.yml` builds and deploys automatically on every push to `main`. No extra setup needed beyond enabling Pages in your GitLab project settings.
+
+### Cloudflare Pages
+
+Requires `wrangler`:
+
+```bash
+npm install -g wrangler
+wrangler login
+./deploy.sh cloudflare
+```
+
+---
+
+## Customisation
+
+All visual changes are made in `templates/` — no Python required:
+
+| File | What to edit |
+|---|---|
+| `base.html` | CSS, fonts, header, footer, navigation |
+| `about.html` | About page content |
+| `projekte.html` | Projects page content |
+| `post.html` | Single post layout |
+| `index.html` | Post list layout |
+
+To add a new static page:
+1. Create `templates/mypage.html`
+2. Add a `render_mypage()` function in `build.py` (copy from `render_about`)
+3. Add the output line in the `build()` function
+4. Add a link in `templates/base.html`
+
+---
+
+## Configuration
+
+All blog settings are at the top of `build.py`:
+
+```python
+BLOG_TITLE       = "Mein Blog"
+BLOG_DESCRIPTION = "Gedanken, Projekte und mehr."
+BLOG_AUTHOR      = ""
+BLOG_EMAIL       = ""
+BLOG_URL         = ""   # e.g. "https://torstenalbrecht.com" — leave empty for local use
+```
+
+---
+
+## Privacy
+
+The generated site has no tracking, no cookies, and no external requests — except for Google Fonts if you change the font stack in `base.html` to a web font. The default font is **Menlo** (macOS system font), which requires no external loading.
+
+---
 
 ## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Personal use. Do whatever you want with it.
