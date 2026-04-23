@@ -1,9 +1,9 @@
 # Generierte Website – wird durch build.py erzeugt, nicht einchecken
 site/
-dist/
-images/
-posts/
-public/
+#dist/
+#images/
+#posts/
+#public/
 
 # Python
 __pycache__/
