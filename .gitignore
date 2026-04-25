@@ -1,6 +1,6 @@
 # Generierte Website – wird durch build.py erzeugt, nicht einchecken
 site/
-#dist/
+dist/
 images/
 posts/
 public/
@@ -31,3 +31,6 @@ desktop.ini
 .env
 .env.local
 deploy.env
+deploy.env.example
+.build.py
+.gitignore
