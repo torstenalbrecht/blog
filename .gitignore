@@ -1,6 +1,6 @@
 # Generierte Website – wird durch build.py erzeugt, nicht einchecken
 site/
-#dist/
+dist/
 images/
 #posts/
 #public/
