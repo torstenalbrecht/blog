@@ -2,7 +2,7 @@
 title: The Case Against Trump: A Presidency That Damaged Democracy Itself
 author: Toddi Albrecht
 date: 2026-04-05
-tags:[trump, us-politics, democracy, history, human-rights]
+tags: [trump, us-politics, democracy, history, human-rights]
 ---
 
 *A documented look at why historians and political scientists increasingly rank Donald Trump among the most destructive figures ever to hold the American presidency.*

@@ -2,7 +2,7 @@
 title: The Weight of a World That Won't Hold Still
 author: Toddi Albrecht
 date: 2026-04-05
-tags:[essay]
+tags: [essay]
 summary: *Mental Health*
 ---
 

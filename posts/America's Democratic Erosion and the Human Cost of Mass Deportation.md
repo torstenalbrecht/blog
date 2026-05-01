@@ -2,7 +2,7 @@
 title: America's Democratic Erosion and the Human Cost of Mass Deportation
 author: Toddi Albrecht
 date: 2026-04-06
-tags:[immigration, rule-of-law, us-politics, democracy, civil-liberties, human-rights]
+tags: [immigration, rule-of-law, us-politics, democracy, civil-liberties, human-rights]
 ---
 
 *As the Trump administration accelerates the largest deportation campaign in modern U.S. history, legal scholars, human rights advocates, and even conservative voices are sounding the alarm: something fundamental is breaking.*

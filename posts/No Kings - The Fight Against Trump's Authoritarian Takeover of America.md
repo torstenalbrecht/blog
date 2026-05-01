@@ -2,7 +2,7 @@
 title: "No Kings: The Fight Against Trump's Authoritarian Takeover of America"
 author: Toddi Albrecht
 date: 2026-04-11
-tags:[trump, authoritarianism, resistance, democracy, civil-rights, protest, no-kings]
+tags: [trump, authoritarianism, resistance, democracy, civil-rights, protest, no-kings]
 ---
 
 *He was elected president. He is governing like a king. And millions of Americans — and people around the world — are refusing to accept it.*

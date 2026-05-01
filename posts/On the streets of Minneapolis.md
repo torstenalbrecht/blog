@@ -1,7 +1,7 @@
 ---
 title: Streets of Minneapolis (Lyric Video)
 date: 2025-04-01
-tags:[immigration, rule-of-law, us-politics, democracy, civil-liberties, human-rights]
+tags: [immigration, rule-of-law, us-politics, democracy, civil-liberties, human-rights]
 summary: Streets of Minneapolis (Lyric Video)
 ---
 
