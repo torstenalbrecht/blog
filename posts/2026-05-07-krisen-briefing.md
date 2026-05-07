@@ -7,8 +7,6 @@ summary: "Täglicher Überblick über humanitäre Krisen weltweit – Schwerpunk
 draft: true
 ---
 
-# Krisen-Briefing 07. May 2026
-
 **Schwerpunkt heute:** Myanmar & Asien
 
 > Täglich aggregierte Meldungen aus 5 Quellen. Insgesamt 10 relevante Einträge.
