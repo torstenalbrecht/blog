@@ -30,5 +30,6 @@ desktop.ini
 .env.local
 deploy.env
 deploy.sh
+crisis_briefing.py
 #.gitignore
 #.gitlab-ci.yml
