@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>"Krisen-Briefing: 09. May 2026" – torsten albrecht</title>
+  
+  <link rel="alternate" type="application/rss+xml" title="torsten albrecht" href="https://torstenalbrecht.com/feed.xml">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #ffffff;
+      --surface:  #f5f5f5;
+      --border:   #e0e0e0;
+      --accent:   #111111;
+      --accent2:  #444444;
+      --text:     #222222;
+      --muted:    #888888;
+      --code-bg:  #f4f4f4;
+      --font-head: 'Playfair Display', Georgia, serif;
+      --font-body: 'Crimson Text', 'Times New Roman', serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 1.2rem; line-height: 1.75; min-height: 100vh; }
+
+    .site-wrap { max-width: 720px; margin: 0 auto; padding: 0 1.5rem; }
+
+    /* ── Header ── */
+    .site-header { border-bottom: 1px solid var(--border); padding: 2.5rem 0 2rem; margin-bottom: 4rem; text-align: center; }
+    .site-header a { text-decoration: none; }
+    .site-title { font-family: var(--font-head); font-size: 2.2rem; color: var(--accent); letter-spacing: -0.02em; display: inline-block; }
+    .site-title::after { content: '.'; color: var(--accent2); }
+    .site-desc { color: var(--muted); font-size: 0.95rem; margin-top: 0.3rem; font-family: var(--font-body); font-style: italic; }
+    nav { margin-top: 1.2rem; display: flex; gap: 1.5rem; justify-content: center; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase; font-family: var(--font-body); transition: color 0.2s; }
+    nav a:hover { color: var(--accent); }
+
+    /* ── Footer ── */
+    .site-footer { border-top: 1px solid var(--border); padding: 2rem 0 3rem; margin-top: 5rem; color: var(--muted); font-size: 0.875rem; text-align: center; font-family: var(--font-body); line-height: 2; }
+    .site-footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; transition: color 0.2s; }
+    .site-footer a:hover { color: var(--accent); }
+    .footer-sep { margin: 0 0.5em; opacity: 0.4; }
+
+    /* ── Post-Liste ── */
+    .post-list { list-style: none; }
+    .post-item { padding: 2.5rem 0; border-bottom: 1px solid var(--border); }
+    .post-item:first-child { border-top: 1px solid var(--border); }
+    .post-meta { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
+    .post-date { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.05em; }
+    .tag { display: inline-flex; align-items: center; gap: 0.3em; background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: 0.1em 0.6em; border-radius: 2px; font-size: 0.78rem; letter-spacing: 0.05em; text-transform: lowercase; }
+    .tag-icon { width: 0.95em; height: 0.95em; object-fit: contain; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+    .post-title-link { text-decoration: none; color: inherit; }
+    .post-title-link h2 { font-family: var(--font-head); font-size: 1.7rem; color: var(--accent); line-height: 1.25; margin-bottom: 0.6rem; transition: color 0.2s; }
+    .post-title-link:hover h2 { color: var(--accent2); }
+    .post-excerpt { color: var(--text); opacity: 0.8; font-style: italic; margin-bottom: 1rem; }
+    .read-more { color: var(--accent2); text-decoration: none; font-size: 0.9rem; letter-spacing: 0.05em; border-bottom: 1px solid transparent; transition: border-color 0.2s; }
+    .read-more:hover { border-color: var(--accent2); }
+
+    /* ── Artikel ── */
+    .post-header { margin-bottom: 3rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border); }
+    .post-header .post-meta { margin-bottom: 1rem; }
+    .post-header h1 { font-family: var(--font-head); font-size: clamp(2rem, 5vw, 3rem); color: var(--accent); line-height: 1.15; margin-bottom: 0.5rem; }
+    .post-header .post-author { color: var(--muted); font-style: italic; font-size: 1rem; }
+
+    /* ── Prosa ── */
+    .prose h1, .prose h2, .prose h3, .prose h4 { font-family: var(--font-head); color: var(--accent); margin: 2.2rem 0 0.8rem; line-height: 1.25; }
+    .prose h2 { font-size: 1.7rem; }
+    .prose h3 { font-size: 1.35rem; }
+    .prose p  { margin-bottom: 1.4rem; }
+    .prose a { color: var(--accent2); text-decoration: underline; text-underline-offset: 3px; }
+    .prose a:hover { color: var(--accent); }
+    .prose strong { color: var(--accent); font-weight: 600; }
+    .prose em { font-style: italic; color: var(--text); }
+    .prose ul, .prose ol { margin: 0 0 1.4rem 1.5rem; }
+    .prose li { margin-bottom: 0.3rem; }
+    .prose blockquote { border-left: 3px solid var(--accent2); margin: 2rem 0; padding: 0.8rem 1.5rem; background: var(--surface); color: var(--text); font-style: italic; }
+    .prose blockquote p { margin: 0; }
+    .prose code { font-family: var(--font-mono); font-size: 0.85em; background: var(--code-bg); color: #333; padding: 0.15em 0.45em; border-radius: 3px; }
+    .prose pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 1.2rem 1.5rem; overflow-x: auto; margin: 1.5rem 0; }
+    .prose pre code { background: none; padding: 0; color: #333; font-size: 0.88rem; }
+    .prose hr { border: none; border-top: 1px solid var(--border); margin: 3rem 0; }
+    .prose img { max-width: 100%; height: auto; border-radius: 4px; margin: 1.5rem 0; display: block; }
+    .prose figure { margin: 2rem 0; }
+    .prose figcaption { text-align: center; color: var(--muted); font-size: 0.9rem; font-style: italic; margin-top: 0.5rem; }
+
+    .back-link { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--muted); text-decoration: none; font-size: 0.9rem; margin-bottom: 3rem; transition: color 0.2s; }
+    .back-link:hover { color: var(--accent); }
+
+    @media (max-width: 600px) {
+      body { font-size: 1.05rem; }
+      .site-title { font-size: 1.7rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="site-wrap">
+    <header class="site-header">
+      <a href="index.html"><span class="site-title">torsten albrecht</span></a>
+      <p class="site-desc">Thoughts, projects, and more</p>
+      <nav>
+        <a href="index.html">Startseite</a>
+        <a href="projekte.html">Projekte</a>
+        <a href="about.html">About</a>
+      </nav>
+    </header>
+
+    <main>
+      <a class="back-link" href="index.html">&#8592; Alle Beitr&#228;ge</a>
+
+      <article>
+        <header class="post-header">
+          <div class="post-meta">
+            <span class="post-date">9. Mai 2026</span>
+            <span class="tag">humanitarian</span><span class="tag">briefing</span><span class="tag">hintergrund</span>
+          </div>
+          <h1>"Krisen-Briefing: 09. May 2026"</h1>
+          <p class="post-author">von Toddi Albrecht</p>
+        </header>
+        <div class="prose">
+<p><strong>Schwerpunkt heute:</strong> Hintergrund</p>
+<blockquote>
+<p>Täglich aggregierte Meldungen aus 3 Quellen. Insgesamt 6 relevante Einträge.</p>
+</blockquote>
+<h2 id="al-jazeera-humanitarian">Al Jazeera – Humanitarian</h2>
+<h3 id="iran-says-it-will-play-at-2026-world-cup-if-hosts-address-concerns"><a href="https://www.aljazeera.com/sports/2026/5/9/iran-says-it-will-play-at-2026-world-cup-if-hosts-address-concerns?traffic_source=rss">Iran says it will play at 2026 World Cup if hosts address ‘concerns’</a></h3>
+<p><em>Sat, 09 May 2026 12:40:04 +0000</em></p>
+<p>Iran&#039;s presence at the tournament has been shrouded in uncertainty since the US and Israel launched war on the country.</p>
+<h2 id="spiegel-ausland">Spiegel – Ausland</h2>
+<h3 id="trump-regierung-lockert-jagdverbote-in-nationalparks"><a href="https://www.spiegel.de/ausland/trump-regierung-lockert-jagdverbote-in-nationalparks-a-c1e08136-cb34-435e-99e1-8d07fc05ae23#ref=rss">Trump-Regierung lockert Jagdverbote in Nationalparks</a></h3>
+<p><em>Sat, 9 May 2026 15:14:00 +0200</em></p>
+<p>Die US-Regierung drängt Verwalter von Nationalparks, Beschränkungen der Jagd massiv aufzuweichen. Mancherorts darf künftig in der Nähe von Wanderwegen geschossen werden. Kritiker warnen vor schweren Folgen.</p>
+<h3 id="iran-krieg-ol-treibt-offenbar-vor-iranischer-insel-charg-im-meer"><a href="https://www.spiegel.de/ausland/iran-krieg-oel-treibt-offenbar-vor-iranischer-insel-charg-im-meer-a-20f21ea2-85e4-4dc6-a638-fa582b44329d#ref=rss">Iran-Krieg: Öl treibt offenbar vor iranischer Insel Charg im Meer</a></h3>
+<p><em>Sat, 9 May 2026 11:16:00 +0200</em></p>
+<p>Satellitenbilder sollen einen Ölteppich zeigen, der sich über 50 Quadratkilometer erstreckt. Betroffen ist die Region rund um Irans wichtigsten Ölterminal im Persischen Golf.</p>
+<h2 id="suddeutsche-zeitung-auenpolitik">Süddeutsche Zeitung – Außenpolitik</h2>
+<h3 id="bundespolitik-bundestag-soll-aus-millionenschwerem-bauprojekt-aussteigen"><a href="https://www.sueddeutsche.de/politik/bundesregierung-liveblog-bundestag-ausstieg-millionenschwer-bauprojekt-kloeckner-nouripour-li.3480868">Bundespolitik: Bundestag soll aus millionenschwerem Bauprojekt aussteigen</a></h3>
+<p><em>Sat, 09 May 2026 12:54:59 GMT</em></p>
+<p>Aus Kostengründen wollen Bundestagspräsidentin Julia Klöckner (CDU) und Bundestagsvizepräsident Omid Nouripour (Grüne) ein Projekt in Berlin stoppen. Bundesgesundheitsministerin Warken plant, höhere Einkommen bei der Pflege stärker zu belasten.</p>
+<h3 id="ungarn-peter-magyar-zum-neuen-ministerprasidenten-gewahlt"><a href="https://www.sueddeutsche.de/politik/peter-magyar-ministerpraesident-ungarn-li.3481034">Ungarn: Peter Magyar zum neuen Ministerpräsidenten gewählt</a></h3>
+<p><em>Sat, 09 May 2026 12:50:49 GMT</em></p>
+<p>Der neue Regierungschef will Ungarn verändern und mit Brüssel verhandeln. Der Kampf gegen die Korruption und die „Heimholung“ der gesperrten EU-Hilfen stehen auf Magyars To-do-Liste ganz oben.</p>
+<h3 id="krieg-in-der-ukraine-parade-in-moskau-ohne-panzer-putin-siegessicher-trotz-lage-an-der-front"><a href="https://www.sueddeutsche.de/politik/ukraine-krieg-newsblog-moskau-militaerparade-putin-russland-li.3473071">Krieg in der Ukraine: Parade in Moskau ohne Panzer – Putin siegessicher trotz Lage an der Front</a></h3>
+<p><em>Sat, 09 May 2026 11:03:30 GMT</em></p>
+<p>Unter massiven Sicherheitsvorkehrungen feiert Russland den Sieg über Nazi-Deutschland im Zweiten Weltkrieg. In einer Rede verspricht der Kremlchef den Sieg in der Ukraine – obwohl die russische Armee die Initiative vielerorts verloren hat.</p>
+<hr />
+<h2 id="weiterfuhrende-quellen">Weiterführende Quellen</h2>
+<ul>
+<li><a href="https://reliefweb.int">ReliefWeb</a> – UN-Lageberichte</li>
+<li><a href="https://acleddata.com">ACLED</a> – Konfliktereignis-Daten</li>
+<li><a href="https://fts.unocha.org">FTS UNOCHA</a> – Finanzierungsübersicht</li>
+<li><a href="https://www.ipc-info.org">IPC</a> – Hunger-Klassifikationen</li>
+<li><a href="https://data.unhcr.org">UNHCR Data</a> – Flüchtlingsstatistiken</li>
+</ul>
+<p><em>Automatisch generiert am 09. May 2026 · crisis_briefing.py</em></p>
+        </div>
+      </article>
+
+    </main>
+
+    <footer class="site-footer">
+      <a href="/cdn-cgi/l/email-protection#7803031a14171f271d151911140505">Reply via email</a><span class="footer-sep">&middot;</span><a href="https://torstenalbrecht.com/feed.xml">Subscribe with RSS</a>
+      <br>No tracking. No cookies. No visit logs.
+      <br>&copy;2022–2026 Toddi.
