@@ -1,9 +1,7 @@
-# Generierte Website – wird durch build.py erzeugt, nicht einchecken
+# Build-Output
+public/
+dist/
 site/
-#dist/
-images/
-#posts/
-#public/
 
 # Python
 __pycache__/
@@ -12,11 +10,12 @@ __pycache__/
 .venv/
 venv/
 env/
+*.egg-info/
+.eggs/
 
-# Betriebssystem
-.DS_Store
-Thumbs.db
-desktop.ini
+# pip
+.cache/
+pip-log.txt
 
 # Editor
 .vscode/
@@ -24,12 +23,11 @@ desktop.ini
 *.swp
 *.swo
 *~
+.DS_Store
 
-# Deploy
+# Umgebungsvariablen
 .env
 .env.local
-deploy.env
-deploy.sh
-crisis_briefing.py
-#.gitignore
-#.gitlab-ci.yml
+
+# Logs
+*.log
