@@ -1,3 +1,11 @@
+---
+title: "Farrokh, der die Welt eroberte: Freddie Mercury zum 80. Geburtstag"
+author: "Toddi Albrecht"
+date: 2026-09-05
+tags: [queen,freddie mercury]
+description: ""
+---
+
 # Farrokh, der die Welt eroberte: Freddie Mercury zum 80. Geburtstag
 
 Heute, am 5. September 2026, wäre er 80 geworden. Achtzig. Man muss sich das kurz auf der Zunge zergehen lassen, weil es einem eigentlich absurd vorkommen will – Freddie Mercury als 80-jährigen Mann sich vorzustellen, mit Enkeln vielleicht, mit einer Villa in Kensington, in der er morgens Tee trinkt und über die Katzen schimpft, die auf dem Klavier sitzen. Roger Taylor hat es diese Woche in einem Interview auf den Punkt gebracht: „Ich glaube, jetzt reicht's, Darling", das hätte Freddie wohl gesagt. Wahrscheinlich hätte er mit 80 nicht mehr Stadien gefüllt. Wahrscheinlich hätte er etwas völlig anderes gemacht. Ballett vielleicht. Oder eine Kunstsammlung. Oder beides gleichzeitig, in einem Kimono.
