@@ -74,4 +74,6 @@ Freddie Mercury wäre heute 80 geworden. Er ist es nicht. Aber die Songs sind es
 
 Er hat sich verschätzt. Nicht ein bisschen. Sondern eine ganze Welt voll.
 
-Alles Gute, Farrokh. Und danke. Für alles.
+Alles Gute, Freddie. Und danke. Für alles.
+
+I still love you.
