@@ -2,7 +2,7 @@
 title: "Tschornobyl – Vierzig Jahre, und die Helden bleiben"
 date: 2026-04-26
 author: Toddi Albrecht
-tags: [history]
+tags: [geschichte]
 description: "Vierzig Jahre nach der Reaktorkatastrophe in Tschornobyl – ein Blick auf die Liquidatoren, die Feuerwehrleute und auf Leonid Fedorowytsch Toptunow, den Mann am AZ-5-Schalter."
 ---
 
