@@ -98,6 +98,13 @@ def format_date(dt: datetime) -> str:
 
 # ─── Posts laden ──────────────────────────────────────────────────────────────
 
+def normalize_tags(raw) -> list[str]:
+    """Akzeptiert 'tags: [a, b]', 'tags: a, b' oder 'tags: a' und liefert eine saubere Liste."""
+    if isinstance(raw, str):
+        raw = raw.split(",")
+    return [t.strip() for t in raw if t and t.strip()]
+
+
 def load_posts() -> list[dict]:
     """
     Unterstützt zwei Formate:
@@ -130,7 +137,7 @@ def load_posts() -> list[dict]:
             "date_fmt": format_date(date_dt) if date_dt != datetime.min else "",
             "date_dt":  date_dt,
             "author":   meta.get("author", BLOG_AUTHOR),
-            "tags":     meta.get("tags", []),
+            "tags":     normalize_tags(meta.get("tags", [])),
             "excerpt":  meta.get("excerpt", ""),
             "html":     html,
             "post_dir": post_dir,   # None wenn einfacher Post
@@ -193,19 +200,62 @@ def _build_tag_icon_map() -> dict[str, str]:
 # Einmalig beim Import aufgebaut, damit render-Funktionen darauf zugreifen können
 _TAG_ICONS: dict[str, str] = {}
 
+# Tag-Zähler {tag: anzahl}, wird in build() befüllt und in der Seitenleiste angezeigt
+_TAG_COUNTS: dict[str, int] = {}
+
+
+def count_tags(posts: list[dict]) -> dict[str, int]:
+    """Zählt, in wie vielen Posts jeder Tag vorkommt (Groß-/Kleinschreibung egal)."""
+    counts: dict[str, int] = {}
+    for post in posts:
+        for t in {t.strip().lower() for t in post["tags"] if t.strip()}:
+            counts[t] = counts.get(t, 0) + 1
+    # Häufigste zuerst, bei Gleichstand alphabetisch
+    return dict(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])))
+
 
 # ─── HTML-Rendering ───────────────────────────────────────────────────────────
+
+def tag_slug(tag: str) -> str:
+    """'Geschichte & Politik' → 'geschichte-politik', Umlaute werden umgeschrieben."""
+    t = tag.strip().lower()
+    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+        t = t.replace(a, b)
+    t = re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+    return t or "tag"
+
+
+def tag_url(tag: str) -> str:
+    return f"tag-{tag_slug(tag)}.html"
+
 
 def make_tags_html(tags: list) -> str:
     html = ""
     for t in tags:
         icon_path = _TAG_ICONS.get(t.lower())
-        if icon_path:
-            icon = f'<img class="tag-icon" src="{icon_path}" alt="">'
-            html += f'<span class="tag">{icon}{t}</span>'
-        else:
-            html += f'<span class="tag">{t}</span>'
+        icon = f'<img class="tag-icon" src="{icon_path}" alt="">' if icon_path else ""
+        html += f'<a class="tag" href="{tag_url(t)}">{icon}{t}</a>'
     return html
+
+
+def make_sidebar_html() -> str:
+    """Seitenleiste mit allen Tags und ihrer Häufigkeit."""
+    if not _TAG_COUNTS:
+        return ""
+    rows = ""
+    for tag, n in _TAG_COUNTS.items():
+        icon_path = _TAG_ICONS.get(tag)
+        icon = f'<img class="tag-icon" src="{icon_path}" alt="">' if icon_path else ""
+        rows += (f'          <li><a href="{tag_url(tag)}">'
+                 f'<span class="tag-name">{icon}{tag}</span>'
+                 f'<span class="tag-count">{n}</span></a></li>\n')
+    return (
+        '      <aside class="sidebar">\n'
+        '        <h3 class="sidebar-title">Tags</h3>\n'
+        '        <ul class="tag-list">\n'
+        f'{rows}'
+        '        </ul>\n'
+        '      </aside>')
 
 
 def base_ctx() -> dict:
@@ -231,7 +281,35 @@ def wrap_in_base(content: str, title: str, root: str = "", canonical: str = "") 
         content      = content,
         canonical_tag= canonical_tag,
         root         = root,
+        sidebar      = make_sidebar_html(),
         **base_ctx())
+
+
+def render_post_items(posts: list[dict]) -> str:
+    item_tpl = load_template("post-item.html")
+    items    = ""
+    for post in posts:
+        items += render(item_tpl,
+            url      = f"{post['slug']}.html",
+            title    = post["title"],
+            date_fmt = post["date_fmt"],
+            tags     = make_tags_html(post["tags"]),
+            excerpt  = post.get("excerpt", ""))
+    return items
+
+
+def render_tag_page(tag: str, posts: list[dict]) -> str:
+    """Übersichtsseite aller Beiträge mit einem bestimmten Tag."""
+    tagged = [p for p in posts if tag in {t.lower() for t in p["tags"]}]
+    n      = len(tagged)
+    header = (f'      <a class="back-link" href="index.html">&#8592; Alle Beitr&#228;ge</a>\n'
+              f'      <header class="tag-header">\n'
+              f'        <p class="tag-header-label">Tag</p>\n'
+              f'        <h1>{tag}</h1>\n'
+              f'        <p class="tag-header-count">{n} {"Beitrag" if n == 1 else "Beitr&#228;ge"}</p>\n'
+              f'      </header>\n')
+    content = header + render(load_template("index.html"), items=render_post_items(tagged))
+    return wrap_in_base(content, f"Tag: {tag} – {BLOG_TITLE}")
 
 
 def render_index(posts: list[dict]) -> str:
@@ -318,7 +396,7 @@ def build_rss(posts: list[dict], output_dir: Path) -> None:
 # ─── Build ────────────────────────────────────────────────────────────────────
 
 def build(output_dir: Path = OUTPUT_DIR) -> None:
-    global _TAG_ICONS
+    global _TAG_ICONS, _TAG_COUNTS
     print(f"🔨 Baue Blog nach '{output_dir}/' …")
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -328,6 +406,10 @@ def build(output_dir: Path = OUTPUT_DIR) -> None:
 
     posts = load_posts()
     print(f"   {len(posts)} Post(s) gefunden.")
+
+    _TAG_COUNTS = count_tags(posts)
+    if _TAG_COUNTS:
+        print(f"   {len(_TAG_COUNTS)} Tag(s): " + ", ".join(f"{t} ({n})" for t, n in _TAG_COUNTS.items()))
 
     # Bilder kopieren
     copy_images(output_dir)
@@ -340,6 +422,11 @@ def build(output_dir: Path = OUTPUT_DIR) -> None:
     for post in posts:
         (output_dir / f"{post['slug']}.html").write_text(render_post(post), encoding="utf-8")
         print(f"   ✓ {post['slug']}.html")
+
+    # Tag-Seiten
+    for tag in _TAG_COUNTS:
+        (output_dir / tag_url(tag)).write_text(render_tag_page(tag, posts), encoding="utf-8")
+        print(f"   ✓ {tag_url(tag)}")
 
     # Projekte
     (output_dir / "projekte.html").write_text(render_projekte(), encoding="utf-8")
