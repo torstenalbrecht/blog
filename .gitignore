@@ -31,3 +31,7 @@ pip-log.txt
 
 # Logs
 *.log
+
+# Klartext geheimer Posts
+secret/
+tools/eff_large_wordlist.txt

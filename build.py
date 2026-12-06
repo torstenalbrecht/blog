@@ -23,6 +23,7 @@ import re
 import shutil
 import argparse
 import markdown
+import crypto_posts
 from pathlib import Path
 from datetime import datetime
 from email.utils import format_datetime, localtime
@@ -126,6 +127,13 @@ def load_posts() -> list[dict]:
     for slug, md_file, post_dir in sorted(candidates):
         raw        = md_file.read_text(encoding="utf-8")
         meta, body = parse_frontmatter(raw)
+
+        if crypto_posts.is_plain_secret(meta):
+            raise SystemExit(f"❌ {md_file}: 'encrypt: true' im Klartext in posts/! "
+                             f"Quelle nach secret/ verschieben und mit encrypt.py verschlüsseln.")
+        if meta.get("encrypted"):
+            posts.append(crypto_posts.load_encrypted(slug, meta, body, parse_date, format_date, normalize_tags))
+            continue
 
         md_converter.reset()
         html    = md_converter.convert(body)
@@ -413,6 +421,7 @@ def build(output_dir: Path = OUTPUT_DIR) -> None:
 
     # Bilder kopieren
     copy_images(output_dir)
+    crypto_posts.copy_static(output_dir)
 
     # index.html
     (output_dir / "index.html").write_text(render_index(posts), encoding="utf-8")
