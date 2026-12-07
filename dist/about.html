@@ -26,10 +26,32 @@
     html { scroll-behavior: smooth; }
     body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 1.2rem; line-height: 1.75; min-height: 100vh; }
 
-    .site-wrap { max-width: 720px; margin: 0 auto; padding: 0 1.5rem; }
+    .site-wrap {
+      max-width: calc(720px + 3rem + 220px + 3rem);
+      margin: 0 auto; padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: minmax(0, 720px) 220px;
+      grid-template-areas: "header ." "main sidebar" "footer .";
+      column-gap: 3rem;
+      justify-content: center;
+    }
+    .site-header { grid-area: header; }
+    main         { grid-area: main; min-width: 0; }
+    .sidebar     { grid-area: sidebar; }
+    .site-footer { grid-area: footer; }
+
+    /* ── Seitenleiste: Tags ── */
+    .sidebar { align-self: start; position: sticky; top: 2rem; border-top: 1px solid var(--border); padding-top: 1.5rem; }
+    .sidebar-title { font-family: var(--font-body); font-weight: normal; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.8rem; }
+    .tag-list { list-style: none; }
+    .tag-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.35rem 0; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+    .tag-list a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; width: 100%; text-decoration: none; color: inherit; }
+    .tag-list a:hover .tag-name { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    .tag-list .tag-name { display: inline-flex; align-items: center; gap: 0.4em; color: var(--text); text-transform: lowercase; }
+    .tag-list .tag-count { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 
     /* ── Header ── */
-    .site-header { border-bottom: 1px solid var(--border); padding: 2.5rem 0 2rem; margin-bottom: 4rem; text-align: center; }
+    .site-header { padding: 2.5rem 0 2rem; margin-bottom: 1.5rem; text-align: center; }
     .site-header a { text-decoration: none; }
     .site-title { font-family: var(--font-head); font-size: 2.2rem; color: var(--accent); letter-spacing: -0.02em; display: inline-block; }
     .site-title::after { content: '.'; color: var(--accent2); }
@@ -39,7 +61,7 @@
     nav a:hover { color: var(--accent); }
 
     /* ── Footer ── */
-    .site-footer { border-top: 1px solid var(--border); padding: 2rem 0 3rem; margin-top: 5rem; color: var(--muted); font-size: 0.875rem; text-align: center; font-family: var(--font-body); line-height: 2; }
+    .site-footer { padding: 2rem 0 3rem; margin-top: 3rem; color: var(--muted); font-size: 0.875rem; text-align: center; font-family: var(--font-body); line-height: 2; }
     .site-footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; transition: color 0.2s; }
     .site-footer a:hover { color: var(--accent); }
     .footer-sep { margin: 0 0.5em; opacity: 0.4; }
@@ -51,6 +73,8 @@
     .post-meta { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
     .post-date { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.05em; }
     .tag { display: inline-flex; align-items: center; gap: 0.3em; background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: 0.1em 0.6em; border-radius: 2px; font-size: 0.78rem; letter-spacing: 0.05em; text-transform: lowercase; }
+    a.tag { text-decoration: none; transition: color 0.2s, border-color 0.2s; }
+    a.tag:hover { color: var(--accent); border-color: var(--muted); }
     .tag-icon { width: 0.95em; height: 0.95em; object-fit: contain; display: inline-block; vertical-align: middle; flex-shrink: 0; }
     .post-title-link { text-decoration: none; color: inherit; }
     .post-title-link h2 { font-family: var(--font-head); font-size: 1.7rem; color: var(--accent); line-height: 1.25; margin-bottom: 0.6rem; transition: color 0.2s; }
@@ -86,8 +110,19 @@
     .prose figure { margin: 2rem 0; }
     .prose figcaption { text-align: center; color: var(--muted); font-size: 0.9rem; font-style: italic; margin-top: 0.5rem; }
 
+    /* ── Tag-Seite ── */
+    .tag-header { margin-bottom: 2.5rem; }
+    .tag-header-label { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    .tag-header h1 { font-family: var(--font-head); font-size: clamp(2rem, 5vw, 2.6rem); color: var(--accent); line-height: 1.15; text-transform: lowercase; }
+    .tag-header-count { color: var(--muted); font-style: italic; font-size: 1rem; }
+
     .back-link { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--muted); text-decoration: none; font-size: 0.9rem; margin-bottom: 3rem; transition: color 0.2s; }
     .back-link:hover { color: var(--accent); }
+
+    @media (max-width: 1040px) {
+      .site-wrap { grid-template-columns: minmax(0, 720px); grid-template-areas: "header" "main" "sidebar" "footer"; max-width: calc(720px + 3rem); }
+      .sidebar { position: static; margin-top: 4rem; }
+    }
 
     @media (max-width: 600px) {
       body { font-size: 1.05rem; }
@@ -102,7 +137,6 @@
       <p class="site-desc">Thoughts, projects, and more</p>
       <nav>
         <a href="index.html">Startseite</a>
-        <a href="projekte.html">Projekte</a>
         <a href="about.html">About</a>
       </nav>
     </header>
@@ -150,7 +184,19 @@
 
     </main>
 
+      <aside class="sidebar">
+        <h3 class="sidebar-title">Tags</h3>
+        <ul class="tag-list">
+          <li><a href="tag-afd-monitor.html"><span class="tag-name">afd-monitor</span><span class="tag-count">14</span></a></li>
+          <li><a href="tag-geschichte.html"><span class="tag-name">geschichte</span><span class="tag-count">1</span></a></li>
+        </ul>
+      </aside>
+
     <footer class="site-footer">
-      <a href="/cdn-cgi/l/email-protection#7803031a14171f271d151911140505">Reply via email</a><span class="footer-sep">&middot;</span><a href="https://torstenalbrecht.com/feed.xml">Subscribe with RSS</a>
+      <a href="mailto:mail@torstenalbrecht.com">Reply via email</a><span class="footer-sep">&middot;</span><a href="https://torstenalbrecht.com/feed.xml">Subscribe with RSS</a>
       <br>No tracking. No cookies. No visit logs.
       <br>&copy;2022–2026 Toddi.
+    </footer>
+  </div>
+</body>
+</html>

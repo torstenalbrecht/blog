@@ -26,10 +26,32 @@
     html { scroll-behavior: smooth; }
     body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 1.2rem; line-height: 1.75; min-height: 100vh; }
 
-    .site-wrap { max-width: 720px; margin: 0 auto; padding: 0 1.5rem; }
+    .site-wrap {
+      max-width: calc(720px + 3rem + 220px + 3rem);
+      margin: 0 auto; padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: minmax(0, 720px) 220px;
+      grid-template-areas: "header ." "main sidebar" "footer .";
+      column-gap: 3rem;
+      justify-content: center;
+    }
+    .site-header { grid-area: header; }
+    main         { grid-area: main; min-width: 0; }
+    .sidebar     { grid-area: sidebar; }
+    .site-footer { grid-area: footer; }
+
+    /* ── Seitenleiste: Tags ── */
+    .sidebar { align-self: start; position: sticky; top: 2rem; border-top: 1px solid var(--border); padding-top: 1.5rem; }
+    .sidebar-title { font-family: var(--font-body); font-weight: normal; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.8rem; }
+    .tag-list { list-style: none; }
+    .tag-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.35rem 0; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+    .tag-list a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; width: 100%; text-decoration: none; color: inherit; }
+    .tag-list a:hover .tag-name { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    .tag-list .tag-name { display: inline-flex; align-items: center; gap: 0.4em; color: var(--text); text-transform: lowercase; }
+    .tag-list .tag-count { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 
     /* ── Header ── */
-    .site-header { border-bottom: 1px solid var(--border); padding: 2.5rem 0 2rem; margin-bottom: 4rem; text-align: center; }
+    .site-header { padding: 2.5rem 0 2rem; margin-bottom: 1.5rem; text-align: center; }
     .site-header a { text-decoration: none; }
     .site-title { font-family: var(--font-head); font-size: 2.2rem; color: var(--accent); letter-spacing: -0.02em; display: inline-block; }
     .site-title::after { content: '.'; color: var(--accent2); }
@@ -39,7 +61,7 @@
     nav a:hover { color: var(--accent); }
 
     /* ── Footer ── */
-    .site-footer { border-top: 1px solid var(--border); padding: 2rem 0 3rem; margin-top: 5rem; color: var(--muted); font-size: 0.875rem; text-align: center; font-family: var(--font-body); line-height: 2; }
+    .site-footer { padding: 2rem 0 3rem; margin-top: 3rem; color: var(--muted); font-size: 0.875rem; text-align: center; font-family: var(--font-body); line-height: 2; }
     .site-footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; transition: color 0.2s; }
     .site-footer a:hover { color: var(--accent); }
     .footer-sep { margin: 0 0.5em; opacity: 0.4; }
@@ -51,6 +73,8 @@
     .post-meta { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
     .post-date { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.05em; }
     .tag { display: inline-flex; align-items: center; gap: 0.3em; background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: 0.1em 0.6em; border-radius: 2px; font-size: 0.78rem; letter-spacing: 0.05em; text-transform: lowercase; }
+    a.tag { text-decoration: none; transition: color 0.2s, border-color 0.2s; }
+    a.tag:hover { color: var(--accent); border-color: var(--muted); }
     .tag-icon { width: 0.95em; height: 0.95em; object-fit: contain; display: inline-block; vertical-align: middle; flex-shrink: 0; }
     .post-title-link { text-decoration: none; color: inherit; }
     .post-title-link h2 { font-family: var(--font-head); font-size: 1.7rem; color: var(--accent); line-height: 1.25; margin-bottom: 0.6rem; transition: color 0.2s; }
@@ -86,8 +110,19 @@
     .prose figure { margin: 2rem 0; }
     .prose figcaption { text-align: center; color: var(--muted); font-size: 0.9rem; font-style: italic; margin-top: 0.5rem; }
 
+    /* ── Tag-Seite ── */
+    .tag-header { margin-bottom: 2.5rem; }
+    .tag-header-label { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    .tag-header h1 { font-family: var(--font-head); font-size: clamp(2rem, 5vw, 2.6rem); color: var(--accent); line-height: 1.15; text-transform: lowercase; }
+    .tag-header-count { color: var(--muted); font-style: italic; font-size: 1rem; }
+
     .back-link { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--muted); text-decoration: none; font-size: 0.9rem; margin-bottom: 3rem; transition: color 0.2s; }
     .back-link:hover { color: var(--accent); }
+
+    @media (max-width: 1040px) {
+      .site-wrap { grid-template-columns: minmax(0, 720px); grid-template-areas: "header" "main" "sidebar" "footer"; max-width: calc(720px + 3rem); }
+      .sidebar { position: static; margin-top: 4rem; }
+    }
 
     @media (max-width: 600px) {
       body { font-size: 1.05rem; }
@@ -102,7 +137,6 @@
       <p class="site-desc">Thoughts, projects, and more</p>
       <nav>
         <a href="index.html">Startseite</a>
-        <a href="projekte.html">Projekte</a>
         <a href="about.html">About</a>
       </nav>
     </header>
@@ -111,135 +145,179 @@
       <ul class="post-list">
         <li class="post-item">
           <div class="post-meta">
-            <span class="post-date">9. Mai 2026</span>
-            <span class="tag">humanitarian</span><span class="tag">briefing</span><span class="tag">hintergrund</span>
+            <span class="post-date">7. Dezember 2026</span>
+            
           </div>
-          <a class="post-title-link" href="2026-05-09-krisen-briefing.html">
-            <h2>"Krisen-Briefing: 09. May 2026"</h2>
+          <a class="post-title-link" href="2026-12-07-x3ef05039.html">
+            <h2>WPEXD PXDYN SDJUM</h2>
           </a>
-          <p class="post-excerpt"></p>
-          <a class="read-more" href="2026-05-09-krisen-briefing.html">Weiterlesen &#8594;</a>
+          <p class="post-excerpt">DbdaW VxKZU dLBum U+4K3 61bWq xXXSQ 6FULM Aj2XI fgzYT QoaOE NyPfq j0tWf …</p>
+          <a class="read-more" href="2026-12-07-x3ef05039.html">Weiterlesen &#8594;</a>
         </li>
         <li class="post-item">
           <div class="post-meta">
-            <span class="post-date">8. Mai 2026</span>
-            <span class="tag">humanitarian</span><span class="tag">briefing</span><span class="tag">finanzierung-und-politik</span>
+            <span class="post-date">29. Oktober 2026</span>
+            <a class="tag" href="tag-afd-monitor.html">afd-monitor</a>
           </div>
-          <a class="post-title-link" href="2026-05-08-krisen-briefing.html">
-            <h2>"Krisen-Briefing: 08. May 2026"</h2>
+          <a class="post-title-link" href="2026-10-29-afd-monitor-tagesbericht.html">
+            <h2>Parteiinterne Konflikte und Rechtsstreitigkeiten prägen AfD-Woche</h2>
           </a>
-          <p class="post-excerpt"></p>
-          <a class="read-more" href="2026-05-08-krisen-briefing.html">Weiterlesen &#8594;</a>
+          <p class="post-excerpt">Die AfD wird von Machtkämpfen über strategische Ausrichtung erschüttert. Parallel häufen sich Gerichtsverfahren um E-Mail-Leaks, Kündigungen und Medienregulierung.</p>
+          <a class="read-more" href="2026-10-29-afd-monitor-tagesbericht.html">Weiterlesen &#8594;</a>
         </li>
         <li class="post-item">
           <div class="post-meta">
-            <span class="post-date">7. Mai 2026</span>
-            <span class="tag">humanitarian</span><span class="tag">briefing</span><span class="tag">myanmar-und-asien</span>
+            <span class="post-date">28. Oktober 2026</span>
+            <a class="tag" href="tag-afd-monitor.html">afd-monitor</a>
           </div>
-          <a class="post-title-link" href="2026-05-07-krisen-briefing.html">
-            <h2>"Krisen-Briefing: 07. May 2026"</h2>
+          <a class="post-title-link" href="2026-10-28-afd-monitor-tagesbericht.html">
+            <h2>AfD in Umfragen stärker – CDU bröckelt, erste Risse in der Brandmauer</h2>
           </a>
-          <p class="post-excerpt"></p>
-          <a class="read-more" href="2026-05-07-krisen-briefing.html">Weiterlesen &#8594;</a>
+          <p class="post-excerpt">Die AfD legt in Hessen deutlich zu und schrumpft den Abstand zur CDU auf zwei Punkte. In Berlin wählt eine CDU-Fraktion erstmals einen AfD-Kandidaten zum Vize-Bürgermeister – ein Bruch der bisherigen Strategie.</p>
+          <a class="read-more" href="2026-10-28-afd-monitor-tagesbericht.html">Weiterlesen &#8594;</a>
         </li>
         <li class="post-item">
           <div class="post-meta">
-            <span class="post-date">1. Mai 2026</span>
-            <span class="tag">politik</span><span class="tag">menschenrechte</span><span class="tag">afrika</span><span class="tag">krieg</span><span class="tag">humanitaere-hilfe</span>
+            <span class="post-date">27. Oktober 2026</span>
+            <a class="tag" href="tag-afd-monitor.html">afd-monitor</a>
           </div>
-          <a class="post-title-link" href="Die vergessene krise im Sudan.html">
-            <h2>"Die vergessene Krise im Sudan"</h2>
+          <a class="post-title-link" href="2026-10-27-afd-monitor-tagesbericht.html">
+            <h2>Cyberattacke, Justizurteil, Protestkulisse – AfD im Fokus mehrerer Fronten</h2>
           </a>
-          <p class="post-excerpt"></p>
-          <a class="read-more" href="Die vergessene krise im Sudan.html">Weiterlesen &#8594;</a>
+          <p class="post-excerpt">Ein massiver Hackerangriff mit hunderttausenden geleakten E-Mails dominiert die AfD-Berichterstattung. Gleichzeitig wird ein Parteifunktionär wegen eines Wahlplakats rechtskräftig verurteilt, und in Düsseldorf mobilisiert die Zivilgesellschaft gegen eine AfD-Veranstaltung.</p>
+          <a class="read-more" href="2026-10-27-afd-monitor-tagesbericht.html">Weiterlesen &#8594;</a>
         </li>
         <li class="post-item">
           <div class="post-meta">
-            <span class="post-date">1. Mai 2026</span>
-            <span class="tag">humanitarian</span><span class="tag">briefing</span><span class="tag">finanzierung-und-politik</span>
+            <span class="post-date">26. Oktober 2026</span>
+            <a class="tag" href="tag-afd-monitor.html">afd-monitor</a>
           </div>
-          <a class="post-title-link" href="Krisen-Briefing - 01. May 2026.html">
-            <h2>"Krisen-Briefing: 01. May 2026"</h2>
+          <a class="post-title-link" href="2026-10-26-afd-monitor-tagesbericht.html">
+            <h2>Datenklau, Machtkämpfe, Brandmauer-Debatte – Die AfD am 25. Oktober im Spiegel ihrer Kommunikation</h2>
           </a>
-          <p class="post-excerpt"></p>
-          <a class="read-more" href="Krisen-Briefing - 01. May 2026.html">Weiterlesen &#8594;</a>
+          <p class="post-excerpt">Gehackte E-Mails enthüllen interne Konflikte zwischen Weidel und Höcke. Unterdessen dominieren Migration und Energie die Parteiagenda, während Umfragen der AfD einen elfpunktigen Vorsprung bescheinigen.</p>
+          <a class="read-more" href="2026-10-26-afd-monitor-tagesbericht.html">Weiterlesen &#8594;</a>
+        </li>
+        <li class="post-item">
+          <div class="post-meta">
+            <span class="post-date">25. Oktober 2026</span>
+            <a class="tag" href="tag-afd-monitor.html">afd-monitor</a>
+          </div>
+          <a class="post-title-link" href="2026-10-25-afd-monitor-tagesbericht.html">
+            <h2>Spendenaffäre und Frankreich-Narrative: Die AfD unter Druck</h2>
+          </a>
+          <p class="post-excerpt">Ein Hackerangriff mit 420.000 geleakten E-Mails belastet die AfD weiter. Gleichzeitig verbreitet die Partei Videos zu französischen Unruhen, die als Hoffnung auf deutsche Gewaltausbreitungen gelesen werden können.</p>
+          <a class="read-more" href="2026-10-25-afd-monitor-tagesbericht.html">Weiterlesen &#8594;</a>
+        </li>
+        <li class="post-item">
+          <div class="post-meta">
+            <span class="post-date">23. Oktober 2026</span>
+            <a class="tag" href="tag-afd-monitor.html">afd-monitor</a>
+          </div>
+          <a class="post-title-link" href="2026-10-23-afd-monitor-tagesbericht.html">
+            <h2>Cyberangriff, Sachsen-Anhalt-Krise und europäische Ambitionen – AfD unter Druck</h2>
+          </a>
+          <p class="post-excerpt">Ein massiver Hackerangriff legte 421.000 AfD-E-Mails offen. Gleichzeitig verschärft sich der Streit um eine mögliche AfD-geführte Regierung in Sachsen-Anhalt, während die Partei europäisch aufrüstet.</p>
+          <a class="read-more" href="2026-10-23-afd-monitor-tagesbericht.html">Weiterlesen &#8594;</a>
+        </li>
+        <li class="post-item">
+          <div class="post-meta">
+            <span class="post-date">22. Oktober 2026</span>
+            <a class="tag" href="tag-afd-monitor.html">afd-monitor</a>
+          </div>
+          <a class="post-title-link" href="2026-10-22-afd-monitor-gehackte-mails.html">
+            <h2>Warum der AfD-Monitor die gehackten AfD-Mails nicht auswertet</h2>
+          </a>
+          <p class="post-excerpt">Rund 280 Gigabyte AfD-Mails und -Dokumente kursieren im Netz. Ich werde sie nicht durchsuchen lassen. Eine Begründung.</p>
+          <a class="read-more" href="2026-10-22-afd-monitor-gehackte-mails.html">Weiterlesen &#8594;</a>
+        </li>
+        <li class="post-item">
+          <div class="post-meta">
+            <span class="post-date">22. Oktober 2026</span>
+            <a class="tag" href="tag-afd-monitor.html">afd-monitor</a>
+          </div>
+          <a class="post-title-link" href="2026-10-22-afd-monitor-tagesbericht.html">
+            <h2>Datenleck dominiert: 421.000 geleakte AfD-Nachrichten, Verbotsverfahren und Personalverfahren</h2>
+          </a>
+          <p class="post-excerpt">Ein Hackerangriff auf AfD-Konten hat umfangreiches Material veröffentlicht. Parallel erscheinen Meldungen zu strafrechtlichen Verfahren gegen Parteifunktionäre und EU-Reformplänen der Vorsitzenden Weidel.</p>
+          <a class="read-more" href="2026-10-22-afd-monitor-tagesbericht.html">Weiterlesen &#8594;</a>
+        </li>
+        <li class="post-item">
+          <div class="post-meta">
+            <span class="post-date">21. Oktober 2026</span>
+            <a class="tag" href="tag-afd-monitor.html">afd-monitor</a>
+          </div>
+          <a class="post-title-link" href="2026-10-21-afd-monitor-tagesbericht.html">
+            <h2>Datenklau bei der AfD – 420.000 E-Mails öffentlich gemacht</h2>
+          </a>
+          <p class="post-excerpt">Ein massiver Hackerangriff auf die IT-Infrastruktur der AfD führt zu einem Datenleck von etwa 281 Gigabyte. Die Partei sieht darin einen "Angriff auf das Parteiensystem und die Demokratie".</p>
+          <a class="read-more" href="2026-10-21-afd-monitor-tagesbericht.html">Weiterlesen &#8594;</a>
+        </li>
+        <li class="post-item">
+          <div class="post-meta">
+            <span class="post-date">20. Oktober 2026</span>
+            <a class="tag" href="tag-afd-monitor.html">afd-monitor</a>
+          </div>
+          <a class="post-title-link" href="2026-10-20-afd-monitor-tagesbericht.html">
+            <h2>AfD in Umfragen stark, doch Strafverfahren und Regierungsfragen dominieren die Debatte</h2>
+          </a>
+          <p class="post-excerpt">Die AfD verzeichnet bundesweit Zustimmungszuwächse auf etwa 25,3 Prozent, während Anklagen gegen Funktionäre und Diskussionen über mögliche Regierungsbeteiligungen die politische Debatte prägen. Migrantenverbände fordern Schutzmaßnahmen.</p>
+          <a class="read-more" href="2026-10-20-afd-monitor-tagesbericht.html">Weiterlesen &#8594;</a>
+        </li>
+        <li class="post-item">
+          <div class="post-meta">
+            <span class="post-date">19. Oktober 2026</span>
+            <a class="tag" href="tag-afd-monitor.html">afd-monitor</a>
+          </div>
+          <a class="post-title-link" href="2026-10-19-afd-monitor-tagesbericht.html">
+            <h2>AfD mobilisiert zu Migration und Außenpolitik – Koalitionsgespräche in Sachsen-Anhalt laufen</h2>
+          </a>
+          <p class="post-excerpt">Die AfD verzeichnet Zuwächse in mehreren Bundesländern und arbeitet in Sachsen-Anhalt an einer Koalition mit der BSW. Gleichzeitig schärft die CSU ihre Abgrenzung, während AfD-Positionen zu Ukraine und Russland erneut für Konflikte sorgen.</p>
+          <a class="read-more" href="2026-10-19-afd-monitor-tagesbericht.html">Weiterlesen &#8594;</a>
+        </li>
+        <li class="post-item">
+          <div class="post-meta">
+            <span class="post-date">18. Oktober 2026</span>
+            <a class="tag" href="tag-afd-monitor.html">afd-monitor</a>
+          </div>
+          <a class="post-title-link" href="2026-10-18-afd-monitor-tagesbericht.html">
+            <h2>AfD verliert an Umfragewerten – Skandale und interne Konflikte überlagern Wahlkampf</h2>
+          </a>
+          <p class="post-excerpt">Die AfD sinkt in Umfragen unter 30 Prozent. Gleichzeitig häufen sich Berichte über Gewalt zwischen Parteimitgliedern, Austritte und Strafen wegen NS-Parolen – während Gegenproteste die Partei deutlich zahlreicher überlagern.</p>
+          <a class="read-more" href="2026-10-18-afd-monitor-tagesbericht.html">Weiterlesen &#8594;</a>
+        </li>
+        <li class="post-item">
+          <div class="post-meta">
+            <span class="post-date">17. Oktober 2026</span>
+            <a class="tag" href="tag-afd-monitor.html">afd-monitor</a>
+          </div>
+          <a class="post-title-link" href="2026-10-17-afd-monitor-tagesbericht.html">
+            <h2>AfD bei 30 Prozent – Machtkämpfe und Bundestags-Skandale prägen den Tag</h2>
+          </a>
+          <p class="post-excerpt">Umfragen zeigen die Partei bundesweit auf Rekordkurs, während interne Spaltungen zunehmen. Gleichzeitig sorgen Zwischenfälle im Bundestag und Drohungen gegen Studierende für Aufregung.</p>
+          <a class="read-more" href="2026-10-17-afd-monitor-tagesbericht.html">Weiterlesen &#8594;</a>
+        </li>
+        <li class="post-item">
+          <div class="post-meta">
+            <span class="post-date">16. Oktober 2026</span>
+            <a class="tag" href="tag-afd-monitor.html">afd-monitor</a>
+          </div>
+          <a class="post-title-link" href="2026-10-16-afd-monitor-tagesbericht.html">
+            <h2>Sachsen-Anhalt nach der AfD-Wahl: Blockade statt Regierungsbildung – und polarisierte Gesellschaft</h2>
+          </a>
+          <p class="post-excerpt">Die AfD siegt in Sachsen-Anhalt, doch die CDU kündigt einen geschlossenen Boykott der Ministerpräsidentenwahl an. Parallel eskalieren gesellschaftliche Konflikte um Parteizugehörigkeit und Gewaltanspielungen in Unterhaltung.</p>
+          <a class="read-more" href="2026-10-16-afd-monitor-tagesbericht.html">Weiterlesen &#8594;</a>
         </li>
         <li class="post-item">
           <div class="post-meta">
             <span class="post-date">26. April 2026</span>
-            <span class="tag">geschichte</span><span class="tag">ukraine</span><span class="tag">atomkraft</span><span class="tag">gedenken</span>
+            <a class="tag" href="tag-geschichte.html">geschichte</a>
           </div>
           <a class="post-title-link" href="Tschornobyl – Vierzig Jahre, und die Helden bleiben.html">
             <h2>"Tschornobyl – Vierzig Jahre, und die Helden bleiben"</h2>
           </a>
           <p class="post-excerpt"></p>
           <a class="read-more" href="Tschornobyl – Vierzig Jahre, und die Helden bleiben.html">Weiterlesen &#8594;</a>
-        </li>
-        <li class="post-item">
-          <div class="post-meta">
-            <span class="post-date">11. April 2026</span>
-            <span class="tag">meinung</span><span class="tag">afd</span><span class="tag">demokratie</span><span class="tag">rechtsextremismus</span><span class="tag">grundgesetz</span><span class="tag">menschenrechte</span><span class="tag">widerstand</span>
-          </div>
-          <a class="post-title-link" href="Die AfD und die ernsthafte Gefahr für die deutsche Demokratie.html">
-            <h2>"Kein Randphänomen mehr: Die AfD und die ernsthafte Gefahr für die deutsche Demokratie"</h2>
-          </a>
-          <p class="post-excerpt"></p>
-          <a class="read-more" href="Die AfD und die ernsthafte Gefahr für die deutsche Demokratie.html">Weiterlesen &#8594;</a>
-        </li>
-        <li class="post-item">
-          <div class="post-meta">
-            <span class="post-date">11. April 2026</span>
-            <span class="tag">trump</span><span class="tag">authoritarianism</span><span class="tag">resistance</span><span class="tag">democracy</span><span class="tag">civil-rights</span><span class="tag">protest</span><span class="tag">no-kings</span>
-          </div>
-          <a class="post-title-link" href="No Kings - The Fight Against Trump's Authoritarian Takeover of America.html">
-            <h2>"No Kings: The Fight Against Trump's Authoritarian Takeover of America"</h2>
-          </a>
-          <p class="post-excerpt"></p>
-          <a class="read-more" href="No Kings - The Fight Against Trump's Authoritarian Takeover of America.html">Weiterlesen &#8594;</a>
-        </li>
-        <li class="post-item">
-          <div class="post-meta">
-            <span class="post-date">6. April 2026</span>
-            <span class="tag">immigration</span><span class="tag">rule-of-law</span><span class="tag">us-politics</span><span class="tag">democracy</span><span class="tag">civil-liberties</span><span class="tag">human-rights</span>
-          </div>
-          <a class="post-title-link" href="America's Democratic Erosion and the Human Cost of Mass Deportation.html">
-            <h2>America's Democratic Erosion and the Human Cost of Mass Deportation</h2>
-          </a>
-          <p class="post-excerpt"></p>
-          <a class="read-more" href="America's Democratic Erosion and the Human Cost of Mass Deportation.html">Weiterlesen &#8594;</a>
-        </li>
-        <li class="post-item">
-          <div class="post-meta">
-            <span class="post-date">5. April 2026</span>
-            <span class="tag">trump</span><span class="tag">us-politics</span><span class="tag">democracy</span><span class="tag">history</span><span class="tag">human-rights</span>
-          </div>
-          <a class="post-title-link" href="The Case Against Trump - A Presidency That Damaged Democracy Itself.html">
-            <h2>The Case Against Trump: A Presidency That Damaged Democracy Itself</h2>
-          </a>
-          <p class="post-excerpt"></p>
-          <a class="read-more" href="The Case Against Trump - A Presidency That Damaged Democracy Itself.html">Weiterlesen &#8594;</a>
-        </li>
-        <li class="post-item">
-          <div class="post-meta">
-            <span class="post-date">5. April 2026</span>
-            <span class="tag">essay</span>
-          </div>
-          <a class="post-title-link" href="The Weight of a World That Won't Hold Still.html">
-            <h2>The Weight of a World That Won't Hold Still</h2>
-          </a>
-          <p class="post-excerpt"></p>
-          <a class="read-more" href="The Weight of a World That Won't Hold Still.html">Weiterlesen &#8594;</a>
-        </li>
-        <li class="post-item">
-          <div class="post-meta">
-            <span class="post-date">1. April 2025</span>
-            <span class="tag">immigration</span><span class="tag">rule-of-law</span><span class="tag">us-politics</span><span class="tag">democracy</span><span class="tag">civil-liberties</span><span class="tag">human-rights</span>
-          </div>
-          <a class="post-title-link" href="On the streets of Minneapolis.html">
-            <h2>Streets of Minneapolis (Lyric Video)</h2>
-          </a>
-          <p class="post-excerpt"></p>
-          <a class="read-more" href="On the streets of Minneapolis.html">Weiterlesen &#8594;</a>
         </li>
         <li class="post-item">
           <div class="post-meta">
@@ -257,7 +335,19 @@
 
     </main>
 
+      <aside class="sidebar">
+        <h3 class="sidebar-title">Tags</h3>
+        <ul class="tag-list">
+          <li><a href="tag-afd-monitor.html"><span class="tag-name">afd-monitor</span><span class="tag-count">14</span></a></li>
+          <li><a href="tag-geschichte.html"><span class="tag-name">geschichte</span><span class="tag-count">1</span></a></li>
+        </ul>
+      </aside>
+
     <footer class="site-footer">
-      <a href="/cdn-cgi/l/email-protection#7803031a14171f271d151911140505">Reply via email</a><span class="footer-sep">&middot;</span><a href="https://torstenalbrecht.com/feed.xml">Subscribe with RSS</a>
+      <a href="mailto:mail@torstenalbrecht.com">Reply via email</a><span class="footer-sep">&middot;</span><a href="https://torstenalbrecht.com/feed.xml">Subscribe with RSS</a>
       <br>No tracking. No cookies. No visit logs.
       <br>&copy;2022–2026 Toddi.
+    </footer>
+  </div>
+</body>
+</html>
