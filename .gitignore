@@ -12,6 +12,7 @@ venv/
 env/
 *.egg-info/
 .eggs/
+mise.toml
 
 # pip
 .cache/
