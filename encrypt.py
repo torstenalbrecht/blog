@@ -68,7 +68,7 @@ DICE_WORDS = 7
 def estimate_bits(pw: str) -> tuple[float, str]:
     try:
         from zxcvbn import zxcvbn
-        return zxcvbn(pw[:100])["guesses_log10"] * math.log2(10), "zxcvbn"
+        return zxcvbn(pw[:72])["guesses_log10"] * math.log2(10), "zxcvbn"
     except ImportError:
         pool = (26 * bool(re.search(r"[a-z]", pw)) + 26 * bool(re.search(r"[A-Z]", pw))
                 + 10 * bool(re.search(r"\d", pw)) + 33 * bool(re.search(r"[^a-zA-Z0-9]", pw)))
