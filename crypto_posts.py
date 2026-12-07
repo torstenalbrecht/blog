@@ -25,6 +25,7 @@ ARGON2_SRI = "sha384-tP0Wy54CKmng7i9EoTlPySD0hBx6Octj0VS6MfwlnUu111MPa+JLm0CCbep
 ENCRYPTED_TITLE = "Verschlüsselter Eintrag"
 
 _B64 = re.compile(r"^[A-Za-z0-9+/]+=*$")
+_TITLE = re.compile(r"^[A-Z0-9 \-]{1,40}$")   # Zufallstitel aus encrypt.py, sonst Standardtitel
 
 CIPHER_CSS = """<style>
   .cipher-box { border: 1px solid var(--border); background: var(--surface); padding: 1.5rem; border-radius: 4px; }
@@ -68,9 +69,11 @@ def load_encrypted(slug: str, meta: dict, body: str, parse_date, format_date, no
     ct   = _clean_b64(body, "Geheimtext", src)
     salt = _clean_b64(meta.get("salt"), "salt", src)
     iv   = _clean_b64(meta.get("iv"), "iv", src)
-    m    = int(meta.get("kdf_m", 65536))
+    m    = int(meta.get("kdf_m", 65536))   # alte Posts: 64 MiB / t=3 – bleiben lesbar
     t    = int(meta.get("kdf_t", 3))
     date_dt = parse_date(meta.get("date", ""))
+    title   = str(meta.get("title", "")).strip()
+    title   = title if _TITLE.match(title) else ENCRYPTED_TITLE
 
     box = (
         f"{CIPHER_CSS}\n"
@@ -90,7 +93,7 @@ def load_encrypted(slug: str, meta: dict, body: str, parse_date, format_date, no
     )
     return {
         "slug":      slug,
-        "title":     ENCRYPTED_TITLE,
+        "title":     title,
         "date_fmt":  format_date(date_dt) if date_dt != datetime.min else "",
         "date_dt":   date_dt,
         "author":    meta.get("author", "Toddi"),

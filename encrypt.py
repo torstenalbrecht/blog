@@ -11,18 +11,20 @@ Workflow:
 Befehle:
     python encrypt.py                 # neue/geänderte Posts verschlüsseln
     python encrypt.py --force         # alle neu verschlüsseln (z. B. neue Passphrase)
-    python encrypt.py --generate      # Diceware-Passphrase (7 Wörter, ≈ 90 Bit) erzeugen
+    python encrypt.py --generate      # Diceware-Passphrase (8 Wörter, ≈ 103 Bit) erzeugen
+    python encrypt.py --new-titles    # allen Posts neue Zufallstitel geben
     python encrypt.py --check         # nur prüfen, ob die Passphrase stark genug ist
 
 Passphrase: interaktiv abgefragt oder aus der Umgebungsvariable BLOG_PASSPHRASE.
 
 Verfahren (identisch zu static/decrypt.js):
-    Schlüssel = Argon2id(passphrase, salt[16], m=64 MiB, t=3, p=1, 32 Byte)
-    Geheimtext = AES-256-GCM(Schlüssel, iv[12], JSON{title, excerpt, html})
+    Schlüssel = Argon2id(passphrase, salt[16], m=128 MiB, t=4, p=1, 32 Byte)
+    Geheimtext = AES-256-GCM(Schlüssel, iv[12], JSON{title, excerpt, html, pad})
+    Der Klartext wird auf Vielfache von 4 KiB aufgefüllt, damit die Länge nichts verrät.
 
-Öffentlich bleiben nur: Datum, Länge des Geheimtexts und – nur wenn im Frontmatter
-`public_tags: true` steht – die Tags. Titel, Excerpt und Inhalt sind verschlüsselt.
-Dateinamen in posts/ sind zufällig, damit der Name der Quelldatei nichts verrät.
+Öffentlich bleiben nur: ein zufälliger Titel (z. B. „KQWZE TRMBA LPXNH“), das Datum,
+die gerundete Länge und – nur mit `public_tags: true` im Frontmatter – die Tags.
+Echter Titel, Excerpt und Inhalt sind verschlüsselt. Dateinamen in posts/ sind zufällig.
 
 Abhängigkeiten (nur lokal, nicht in CI):
     pip install markdown argon2-cffi cryptography zxcvbn
@@ -57,10 +59,12 @@ MAP_FILE   = SECRET_DIR / ".map.json"          # Quelle → Ziel-Slug (bleibt lo
 WORDLIST   = Path("tools/eff_large_wordlist.txt")
 WORDLIST_URL = "https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt"
 
-ARGON_M  = 65536    # KiB = 64 MiB
-ARGON_T  = 3
-MIN_BITS = 72
-DICE_WORDS = 7
+ARGON_M  = 131072   # KiB = 128 MiB
+ARGON_T  = 4
+MIN_BITS = 80
+DICE_WORDS = 8      # 8 × 12,9 Bit ≈ 103 Bit
+PAD_BLOCK = 4096    # Klartext wird auf Vielfache von 4 KiB aufgefüllt → Länge verrät kaum etwas
+TITLE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ"   # ohne I/O, keine Verwechslung mit 1/0
 
 
 # ─── Passphrase ───────────────────────────────────────────────────────────────
@@ -113,9 +117,21 @@ def derive_key(pw: str, salt: bytes, m: int = ARGON_M, t: int = ARGON_T) -> byte
                            parallelism=1, hash_len=32, type=Type.ID)
 
 
+def random_title() -> str:
+    """Öffentlicher Zufallstitel im Funkspruch-Stil, z. B. 'KQWZE TRMBA LPXNH'."""
+    return " ".join("".join(secrets.choice(TITLE_ALPHABET) for _ in range(5)) for _ in range(3))
+
+
+def pad(payload: dict) -> bytes:
+    """JSON auf das nächste Vielfache von PAD_BLOCK auffüllen (Feld 'pad' wird beim Lesen ignoriert)."""
+    raw = json.dumps({**payload, "pad": ""}, ensure_ascii=False).encode("utf-8")
+    target = -(-len(raw) // PAD_BLOCK) * PAD_BLOCK
+    return json.dumps({**payload, "pad": " " * (target - len(raw))}, ensure_ascii=False).encode("utf-8")
+
+
 def encrypt_payload(pw: str, payload: dict) -> dict:
     salt, iv = secrets.token_bytes(16), secrets.token_bytes(12)
-    ct = AESGCM(derive_key(pw, salt)).encrypt(iv, json.dumps(payload, ensure_ascii=False).encode("utf-8"), None)
+    ct = AESGCM(derive_key(pw, salt)).encrypt(iv, pad(payload), None)
     b64 = lambda b: base64.b64encode(b).decode("ascii")
     return {"salt": b64(salt), "iv": b64(iv), "ct": b64(ct)}
 
@@ -150,9 +166,9 @@ def load_map() -> dict:
         return {}
 
 
-def write_post(dest: Path, meta: dict, enc: dict) -> None:
+def write_post(dest: Path, meta: dict, enc: dict, title: str) -> None:
     date = str(meta.get("date", "")).strip()
-    fm = [f"date: {date}"] if date else []
+    fm = [f"title: {title}"] + ([f"date: {date}"] if date else [])
     if str(meta.get("public_tags", "")).lower() in ("true", "yes", "ja", "1"):
         tags = normalize_tags(meta.get("tags", []))
         if tags:
@@ -168,7 +184,10 @@ def main() -> None:
     ap.add_argument("--force", action="store_true", help="alle Posts neu verschlüsseln")
     ap.add_argument("--generate", action="store_true", help="Diceware-Passphrase erzeugen")
     ap.add_argument("--check", action="store_true", help="nur Passphrase-Stärke prüfen")
+    ap.add_argument("--new-titles", action="store_true", help="allen Posts neue Zufallstitel geben (impliziert --force)")
     args = ap.parse_args()
+    if args.new_titles:
+        args.force = True
 
     if args.generate:
         return generate()
@@ -212,16 +231,18 @@ def main() -> None:
         md.reset()
         payload = {"title": meta.get("title", src.stem), "excerpt": meta.get("excerpt", ""), "html": md.convert(body)}
         entry = mapping.get(name)
+        title = entry.get("title") if entry and not args.new_titles else None
+        title = title or random_title()
         if entry:
             slug = entry["slug"]
         else:
             d = parse_date(meta.get("date", ""))
             slug = f"{d:%Y-%m-%d}-x{secrets.token_hex(4)}" if d.year > 1 else f"x{secrets.token_hex(6)}"
         dest = POSTS_DIR / f"{slug}.md"
-        write_post(dest, meta, encrypt_payload(pw, payload))
+        write_post(dest, meta, encrypt_payload(pw, payload), title)
         assert decrypt_file(pw, dest)["html"] == payload["html"], "Rundlauf-Prüfung fehlgeschlagen"
-        mapping[name] = {"slug": slug, "mtime": src.stat().st_mtime}
-        print(f"   ✓ {name} → {dest}")
+        mapping[name] = {"slug": slug, "title": title, "mtime": src.stat().st_mtime}
+        print(f"   ✓ {name} → {dest}  „{title}“")
 
     MAP_FILE.write_text(json.dumps(mapping, indent=2, ensure_ascii=False), encoding="utf-8")
     print("\n✅ Fertig. Jetzt: python build.py && git add posts && git commit && git push")

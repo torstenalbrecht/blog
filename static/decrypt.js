@@ -40,7 +40,7 @@
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
     if (!input.value) { status.textContent = "Bitte Passphrase eingeben."; return; }
-    status.textContent = "Leite Schlüssel ab (Argon2id, 64 MiB) …";
+    status.textContent = "Leite Schlüssel ab (Argon2id, " + Math.round(clamp(box.dataset.m, 8192, 262144, 65536) / 1024) + " MiB) …";
     form.querySelector("button").disabled = true;
     try {
       var post = await decrypt(input.value);
