@@ -1,3 +1,5 @@
+**English** · [Deutsch](README.de.md)
+
 # Blog
 
 A static blog generator written in Python. Markdown in, HTML out — no frameworks, no database, no dependencies beyond the standard library and `markdown`.
