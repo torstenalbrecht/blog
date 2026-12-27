@@ -2,58 +2,46 @@
 
 # Blog
 
-A static blog generator written in Python. Markdown in, HTML out — no frameworks, no database, no dependencies beyond the standard library and `markdown`.
+A static blog generator written in Python. Markdown in, HTML out: no framework and no database. Posts can be encrypted
+on your own machine before they are uploaded; readers decrypt them in the browser with a passphrase.
 
----
-
-## Project Structure
+## Project structure
 
 ```
 blog/
-├── build.py              ← Build script
-├── deploy.sh             ← Deploy script (LXD, GitLab Pages, Cloudflare Pages)
-├── deploy.env.example    ← Configuration template (copy to deploy.env)
-├── .gitignore
-├── .gitlab-ci.yml        ← Automatic GitLab Pages deployment via CI
-│
-├── posts/                ← Your blog posts as Markdown files
-│   ├── my-post.md        ← Simple post
-│   └── with-images/      ← Post with its own images
-│       ├── index.md
-│       └── photo.jpg
-│
-├── images/               ← Shared images available to all posts
-├── tags/                 ← Tag icons (filename = tag name, e.g. python.svg)
-├── templates/            ← HTML templates
-│   ├── base.html         ← Layout, CSS, header, footer
-│   ├── index.html        ← Post list page
-│   ├── post-item.html    ← Single item in the post list
-│   ├── post.html         ← Single post page
-│   ├── projekte.html     ← Projects page
-│   └── about.html        ← About page
-│
-└── dist/                 ← Generated website (created by build.py, not checked in)
+├── build.py              ← builds the website
+├── crypto_posts.py       ← shows encrypted posts (used by build.py)
+├── encrypt.py            ← encrypts secret posts, local only
+├── vault.sh              ← keeps secret/ in an encrypted disk image (macOS)
+├── .gitlab-ci.yml        ← GitLab Pages via CI
+├── posts/                ← posts as Markdown, encrypted ones as ciphertext
+├── static/decrypt.js     ← decryption in the browser
+├── tags/                 ← tag icons (filename = tag name)
+├── templates/            ← HTML templates and CSS
+└── dist/                 ← output of earlier builds, no longer written by build.py
 ```
 
----
+Local only and in `.gitignore`: `site/` and `public/` (build output), `secret/` (plain text of secret posts).
 
-## Requirements
+## Building
 
 ```bash
 pip install markdown
+python3 build.py                  # builds to site/
+python3 build.py --output public  # builds to another directory
 ```
 
----
+The build creates the post list, one page per post, one page per tag, the projects and about pages and the RSS feed (`feed.xml`).
 
-## Writing Posts
+## Writing posts
 
-Create a `.md` file in `posts/` with a YAML frontmatter header:
+Create a `.md` file in `posts/`:
 
 ```markdown
 ---
-title: My Post Title
+title: My post title
 date: 2026-03-13
-author: Your Name
+author: Your name
 tags: [python, web]
 excerpt: A short description shown on the index page.
 ---
@@ -61,154 +49,94 @@ excerpt: A short description shown on the index page.
 Your content here.
 ```
 
-### Posts with Images
-
-For posts that need their own images, use a folder instead of a single file:
+If a post needs its own images, use a folder:
 
 ```
-posts/
-└── my-post/
-    ├── index.md
-    ├── photo.jpg
-    └── diagram.png
+posts/my-post/
+├── index.md
+└── photo.jpg      → ![Alt text](my-post/photo.jpg)
 ```
 
-Reference images in Markdown like this:
+Images shared by several posts go in `images/` (create the folder if needed) and are linked as `images/logo.png`.
 
-```markdown
-![Alt text](my-post/photo.jpg)
-```
+### Tag icons
 
-Shared images (available to all posts) go in `images/`:
+An image in `tags/` whose filename matches the tag appears next to it, e.g. `tags/python.svg` for the tag "python".
+SVG is best; raster images should be at least 64×64 px.
 
-```markdown
-![Alt text](images/logo.png)
-```
+## Encrypted posts
 
----
-
-## Tag Icons
-
-Drop an image into `tags/` — the filename must match the tag name:
-
-```
-tags/
-├── python.svg     → matches tag "python"
-├── web.png        → matches tag "web"
-└── linux.svg      → matches tag "linux"
-```
-
-SVG is recommended. For raster formats (PNG, JPG) use **32×32 px** minimum, **64×64 px** for retina screens.
-
-On macOS, resize with the built-in `sips` tool:
+Plain text stays in `secret/` on your machine. Only ciphertext gets into `posts/` and therefore into Git.
 
 ```bash
-sips -z 32 32 icon.png --out icon-32.png
+pip install markdown argon2-cffi cryptography zxcvbn
+
+python3 encrypt.py                # encrypts new and changed posts from secret/
+python3 build.py
+git add posts && git commit && git push
 ```
 
----
+Posts in `secret/` have the same format as normal ones. More commands:
 
-## Building
-
-```bash
-python3 build.py                  # Build to dist/
-python3 build.py --output public  # Build to a custom directory
-```
-
----
-
-## Deploying
-
-Copy the configuration template and fill in your details:
-
-```bash
-cp deploy.env.example deploy.env
-```
-
-Then deploy to your target:
-
-```bash
-./deploy.sh lxd          # rsync or scp to an SSH server
-./deploy.sh gitlab       # Push built HTML to gl-pages branch
-./deploy.sh cloudflare   # Wrangler push to Cloudflare Pages
-./deploy.sh all          # All three targets
-```
-
-### LXD / SSH Server
-
-Set `LXD_METHOD` in `deploy.env`:
-
-```bash
-LXD_METHOD=rsync   # Fast, only transfers changed files (default)
-LXD_METHOD=scp     # Simple, no rsync required on the server
-```
-
-### GitLab Pages (manual deploy)
-
-The `gitlab` target pushes the built site directly to a `gl-pages` branch — no CI pipeline needed:
-
-```bash
-./deploy.sh gitlab
-```
-
-On GitLab go to `Settings → Pages` and point it to the `gl-pages` branch.
-
-### GitLab Pages (automatic via CI)
-
-The included `.gitlab-ci.yml` builds and deploys automatically on every push to `main`. No extra setup needed beyond enabling Pages in your GitLab project settings.
-
-### Cloudflare Pages
-
-Requires `wrangler`:
-
-```bash
-npm install -g wrangler
-wrangler login
-./deploy.sh cloudflare
-```
-
----
-
-## Customisation
-
-All visual changes are made in `templates/` — no Python required:
-
-| File | What to edit |
+| Command | Purpose |
 |---|---|
-| `base.html` | CSS, fonts, header, footer, navigation |
-| `about.html` | About page content |
-| `projekte.html` | Projects page content |
-| `post.html` | Single post layout |
-| `index.html` | Post list layout |
+| `encrypt.py --generate` | creates a passphrase of eight words (about 103 bits) |
+| `encrypt.py --check` | only checks whether a passphrase is strong enough |
+| `encrypt.py --force` | re-encrypts everything, e.g. with a new passphrase |
+| `encrypt.py --new-titles` | gives all posts new random titles |
 
-To add a new static page:
-1. Create `templates/mypage.html`
-2. Add a `render_mypage()` function in `build.py` (copy from `render_about`)
-3. Add the output line in the `build()` function
-4. Add a link in `templates/base.html`
+`--generate` needs the EFF word list once:
 
----
-
-## Configuration
-
-All blog settings are at the top of `build.py`:
-
-```python
-BLOG_TITLE       = "Mein Blog"
-BLOG_DESCRIPTION = "Gedanken, Projekte und mehr."
-BLOG_AUTHOR      = ""
-BLOG_EMAIL       = ""
-BLOG_URL         = ""   # e.g. "https://torstenalbrecht.com" — leave empty for local use
+```bash
+mkdir -p tools && curl -o tools/eff_large_wordlist.txt https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt
 ```
 
----
+**Good to know**
+
+- **Method:** Argon2id (128 MiB, 4 passes) derives the key from the passphrase, AES-256-GCM encrypts title, excerpt and content.
+- **Still public:** a random title, the date, the length rounded to 4 KiB and, only with `public_tags: true`, the tags.
+- **Images** in secret posts are neither encrypted nor published. The script warns about them.
+- **A lost passphrase cannot be recovered.** A new one does not protect old versions: they stay in the Git history and open with the old passphrase.
+- **Safety net:** `build.py` stops if a post marked `encrypt: true` is in `posts/` as plain text.
+
+### Protecting secret/ (macOS)
+
+`vault.sh` turns `secret/` into an encrypted APFS image. The password comes from 1Password (command line tool `op`).
+
+```bash
+./vault.sh create    # once: creates the image and moves existing posts into it
+./vault.sh open      # mounts it at secret/
+./vault.sh close     # unmounts it
+./vault.sh status
+```
+
+`BLOG_VAULT_IMAGE` and `BLOG_VAULT_OP_REF` change the location of the image and the 1Password entry.
+
+## Publishing
+
+On every push to `main`, `.gitlab-ci.yml` builds the site and publishes it on GitLab Pages. The passphrase is not needed for this.
+
+For your own web server, run `python3 build.py` and serve the `site/` folder.
+
+## Customising
+
+Title, author, email and address are at the top of `build.py`. `BLOG_URL` is used for the links in the RSS feed, so it has to be
+the address the blog is actually served from.
+
+| Template | Content |
+|---|---|
+| `base.html` | layout, CSS, header, footer, navigation |
+| `index.html`, `post-item.html` | post list and a single entry in it |
+| `post.html` | single post |
+| `about.html`, `projekte.html` | about and projects pages |
+
+To add a static page: create the template, copy `render_about()` in `build.py`, call it in `build()` and link it in `base.html`.
 
 ## Privacy
 
-The generated site has no tracking, no cookies, and no external requests — except for Google Fonts if you change the font stack in `base.html` to a web font. The default font is **Menlo** (macOS system font), which requires no external loading.
+No tracking, no cookies, no web fonts. Normal pages load nothing from other servers. Encrypted posts load the Argon2 library
+[hash-wasm](https://github.com/Daninet/hash-wasm) from cdn.jsdelivr.net, pinned with Subresource Integrity. The passphrase never leaves the browser.
 
----
-
-## License
+## Licence
 
 Personal use. Do whatever you want with it.
