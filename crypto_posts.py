@@ -1,13 +1,13 @@
 """
-Verschlüsselte Posts für build.py.
+Encrypted posts for build.py.
 
-Ein verschlüsselter Post liegt in posts/ als Markdown-Datei mit Frontmatter
-`encrypted: argon2id` und Base64-Geheimtext als Body (erzeugt von encrypt.py).
-Der Klartext liegt nur lokal in secret/ und wird nie eingecheckt.
+An encrypted post is a Markdown file in posts/ with the front matter
+`encrypted: argon2id` and Base64 ciphertext as its body (created by encrypt.py).
+The plain text only exists locally in secret/ and is never checked in.
 
-Der Build braucht keine Passphrase und keine Krypto-Bibliotheken: er rendert
-nur den Geheimtext plus ein kleines Entschlüsselungs-Formular. Entschlüsselt
-wird ausschließlich im Browser der Leserin / des Lesers.
+The build needs no passphrase and no crypto libraries: it only renders
+the ciphertext plus a small decryption form. Decryption happens
+exclusively in the reader's browser.
 """
 
 import html
@@ -18,14 +18,14 @@ from pathlib import Path
 
 STATIC_DIR = Path("static")
 
-# hash-wasm 4.12.0 (MIT) – Argon2id als WebAssembly, mit Subresource Integrity
+# hash-wasm 4.12.0 (MIT) – Argon2id as WebAssembly, with Subresource Integrity
 ARGON2_JS = "https://cdn.jsdelivr.net/npm/hash-wasm@4.12.0/dist/argon2.umd.min.js"
 ARGON2_SRI = "sha384-tP0Wy54CKmng7i9EoTlPySD0hBx6Octj0VS6MfwlnUu111MPa+JLm0CCbep6XJ1W"
 
 ENCRYPTED_TITLE = "Verschlüsselter Eintrag"
 
 _B64 = re.compile(r"^[A-Za-z0-9+/]+=*$")
-_TITLE = re.compile(r"^[A-Z0-9 \-]{1,40}$")   # Zufallstitel aus encrypt.py, sonst Standardtitel
+_TITLE = re.compile(r"^[A-Z0-9 \-]{1,40}$")   # random title from encrypt.py, otherwise the default title
 
 CIPHER_CSS = """<style>
   .cipher-box { border: 1px solid var(--border); background: var(--surface); padding: 1.5rem; border-radius: 4px; }
@@ -44,14 +44,14 @@ CIPHER_CSS = """<style>
 
 
 def is_plain_secret(meta: dict) -> bool:
-    """True, wenn ein Post als geheim markiert, aber noch nicht verschlüsselt ist."""
+    """True if a post is marked as secret but not encrypted yet."""
     return str(meta.get("encrypt", "")).strip().lower() in ("true", "yes", "ja", "1")
 
 
 def _clean_b64(value, field: str, source: str) -> str:
     v = re.sub(r"\s+", "", str(value or ""))
     if not v or not _B64.match(v):
-        raise SystemExit(f"❌ {source}: Feld '{field}' fehlt oder ist kein Base64.")
+        raise SystemExit(f"❌ {source}: field '{field}' is missing or not Base64.")
     return v
 
 
@@ -65,11 +65,11 @@ def _groups(b64: str, limit: int | None = None) -> str:
 def load_encrypted(slug: str, meta: dict, body: str, parse_date, format_date, normalize_tags) -> dict:
     src = f"posts/{slug}"
     if str(meta.get("encrypted")).strip().lower() != "argon2id":
-        raise SystemExit(f"❌ {src}: unbekanntes Verfahren encrypted: {meta.get('encrypted')!r}")
-    ct   = _clean_b64(body, "Geheimtext", src)
+        raise SystemExit(f"❌ {src}: unknown scheme encrypted: {meta.get('encrypted')!r}")
+    ct   = _clean_b64(body, "ciphertext", src)
     salt = _clean_b64(meta.get("salt"), "salt", src)
     iv   = _clean_b64(meta.get("iv"), "iv", src)
-    m    = int(meta.get("kdf_m", 65536))   # alte Posts: 64 MiB / t=3 – bleiben lesbar
+    m    = int(meta.get("kdf_m", 65536))   # old posts: 64 MiB / t=3 – stay readable
     t    = int(meta.get("kdf_t", 3))
     date_dt = parse_date(meta.get("date", ""))
     title   = str(meta.get("title", "")).strip()
@@ -113,4 +113,4 @@ def copy_static(output_dir: Path) -> None:
     if dest.exists():
         shutil.rmtree(dest)
     shutil.copytree(STATIC_DIR, dest)
-    print(f"   ✓ static/ ({len([f for f in dest.iterdir() if f.is_file()])} Datei(en))")
+    print(f"   ✓ static/ ({len([f for f in dest.iterdir() if f.is_file()])} file(s))")

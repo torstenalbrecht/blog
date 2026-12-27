@@ -1,6 +1,6 @@
-/* Entschlüsselt verschlüsselte Blog-Einträge im Browser.
-   Argon2id (hash-wasm) → 256-Bit-Schlüssel → AES-256-GCM (WebCrypto).
-   Format: siehe encrypt.py. Die Passphrase verlässt den Browser nie. */
+/* Decrypts encrypted blog entries in the browser.
+   Argon2id (hash-wasm) → 256-bit key → AES-256-GCM (WebCrypto).
+   Format: see encrypt.py. The passphrase never leaves the browser. */
 (function () {
   "use strict";
   var box = document.querySelector(".cipher-box");
@@ -44,8 +44,8 @@
     form.querySelector("button").disabled = true;
     try {
       var post = await decrypt(input.value);
-      // Der Inhalt ist per AES-GCM authentifiziert: nur wer die Passphrase kennt,
-      // kann gültigen Geheimtext erzeugen. Daher wird das HTML des Autors eingesetzt.
+      // The content is authenticated with AES-GCM: only someone who knows the passphrase
+      // can create valid ciphertext. That's why the author's HTML is inserted as is.
       plain.innerHTML = String(post.html || "");
       var btn = document.createElement("button");
       btn.className = "cipher-lock"; btn.type = "button"; btn.textContent = "Wieder verschlüsseln";

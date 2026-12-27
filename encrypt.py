@@ -1,32 +1,32 @@
 #!/usr/bin/env python3
 """
-encrypt.py – verschlüsselt geheime Posts lokal, bevor sie hochgeladen werden.
+encrypt.py – encrypts secret posts locally before they are uploaded.
 
 Workflow:
-    secret/                     ← Klartext-Posts (gitignored, verlassen nie deinen Rechner)
+    secret/                     ← plain-text posts (gitignored, never leave your computer)
       mein-geheimer-post.md
-    python encrypt.py           ← verschlüsselt alles Neue/Geänderte nach posts/
-    git add posts && git push   ← hochgeladen wird nur der Geheimtext
+    python encrypt.py           ← encrypts everything new/changed to posts/
+    git add posts && git push   ← only the ciphertext is uploaded
 
-Befehle:
-    python encrypt.py                 # neue/geänderte Posts verschlüsseln
-    python encrypt.py --force         # alle neu verschlüsseln (z. B. neue Passphrase)
-    python encrypt.py --generate      # Diceware-Passphrase (8 Wörter, ≈ 103 Bit) erzeugen
-    python encrypt.py --new-titles    # allen Posts neue Zufallstitel geben
-    python encrypt.py --check         # nur prüfen, ob die Passphrase stark genug ist
+Commands:
+    python encrypt.py                 # encrypt new/changed posts
+    python encrypt.py --force         # encrypt all again (e.g. new passphrase)
+    python encrypt.py --generate      # create a Diceware passphrase (8 words, ≈ 103 bits)
+    python encrypt.py --new-titles    # give all posts new random titles
+    python encrypt.py --check         # only check whether the passphrase is strong enough
 
-Passphrase: interaktiv abgefragt oder aus der Umgebungsvariable BLOG_PASSPHRASE.
+Passphrase: asked for interactively or taken from the environment variable BLOG_PASSPHRASE.
 
-Verfahren (identisch zu static/decrypt.js):
-    Schlüssel = Argon2id(passphrase, salt[16], m=128 MiB, t=4, p=1, 32 Byte)
-    Geheimtext = AES-256-GCM(Schlüssel, iv[12], JSON{title, excerpt, html, pad})
-    Der Klartext wird auf Vielfache von 4 KiB aufgefüllt, damit die Länge nichts verrät.
+Scheme (identical to static/decrypt.js):
+    key = Argon2id(passphrase, salt[16], m=128 MiB, t=4, p=1, 32 bytes)
+    ciphertext = AES-256-GCM(key, iv[12], JSON{title, excerpt, html, pad})
+    The plain text is padded to multiples of 4 KiB so that its length reveals nothing.
 
-Öffentlich bleiben nur: ein zufälliger Titel (z. B. „KQWZE TRMBA LPXNH“), das Datum,
-die gerundete Länge und – nur mit `public_tags: true` im Frontmatter – die Tags.
-Echter Titel, Excerpt und Inhalt sind verschlüsselt. Dateinamen in posts/ sind zufällig.
+Only these stay public: a random title (e.g. "KQWZE TRMBA LPXNH"), the date,
+the rounded length and – only with `public_tags: true` in the front matter – the tags.
+Real title, excerpt and content are encrypted. File names in posts/ are random.
 
-Abhängigkeiten (nur lokal, nicht in CI):
+Dependencies (local only, not in CI):
     pip install markdown argon2-cffi cryptography zxcvbn
 """
 
@@ -48,14 +48,14 @@ try:
     from cryptography.exceptions import InvalidTag
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 except ImportError as e:
-    sys.exit(f"❌ Fehlende Abhängigkeit ({e.name}). Installieren mit:\n"
+    sys.exit(f"❌ Missing dependency ({e.name}). Install with:\n"
              f"   pip install markdown argon2-cffi cryptography zxcvbn")
 
 from build import MD_EXTENSIONS, normalize_tags, parse_date, parse_frontmatter
 
 SECRET_DIR = Path("secret")
 POSTS_DIR  = Path("posts")
-MAP_FILE   = SECRET_DIR / ".map.json"          # Quelle → Ziel-Slug (bleibt lokal)
+MAP_FILE   = SECRET_DIR / ".map.json"          # source → target slug (stays local)
 WORDLIST   = Path("tools/eff_large_wordlist.txt")
 WORDLIST_URL = "https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt"
 
@@ -63,8 +63,8 @@ ARGON_M  = 131072   # KiB = 128 MiB
 ARGON_T  = 4
 MIN_BITS = 80
 DICE_WORDS = 8      # 8 × 12,9 Bit ≈ 103 Bit
-PAD_BLOCK = 4096    # Klartext wird auf Vielfache von 4 KiB aufgefüllt → Länge verrät kaum etwas
-TITLE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ"   # ohne I/O, keine Verwechslung mit 1/0
+PAD_BLOCK = 4096    # plain text is padded to multiples of 4 KiB → its length reveals hardly anything
+TITLE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ"   # without I/O, no confusion with 1/0
 
 
 # ─── Passphrase ───────────────────────────────────────────────────────────────
@@ -76,16 +76,16 @@ def estimate_bits(pw: str) -> tuple[float, str]:
     except ImportError:
         pool = (26 * bool(re.search(r"[a-z]", pw)) + 26 * bool(re.search(r"[A-Z]", pw))
                 + 10 * bool(re.search(r"\d", pw)) + 33 * bool(re.search(r"[^a-zA-Z0-9]", pw)))
-        return len(pw) * math.log2(pool or 1) * 0.5, "grobe Schätzung – pip install zxcvbn"
+        return len(pw) * math.log2(pool or 1) * 0.5, "rough estimate – pip install zxcvbn"
 
 
 def load_wordlist() -> list[str]:
     if not WORDLIST.exists():
-        sys.exit(f"❌ Wortliste fehlt: {WORDLIST}\n"
+        sys.exit(f"❌ Word list is missing: {WORDLIST}\n"
                  f"   mkdir -p tools && curl -o {WORDLIST} {WORDLIST_URL}")
     words = [line.split()[-1] for line in WORDLIST.read_text(encoding="utf-8").splitlines() if line.strip()]
     if len(set(words)) != 7776:
-        sys.exit(f"❌ {WORDLIST}: erwartet 7776 eindeutige Wörter, gefunden {len(set(words))}.")
+        sys.exit(f"❌ {WORDLIST}: expected 7776 unique words, found {len(set(words))}.")
     return words
 
 
@@ -93,20 +93,20 @@ def generate() -> None:
     words = load_wordlist()
     pw = "-".join(secrets.choice(words) for _ in range(DICE_WORDS))
     bits = DICE_WORDS * math.log2(len(words))
-    print(f"\n   {pw}\n\n   ≈ {bits:.0f} Bit Entropie. In den Passwortmanager – sie ist nicht wiederherstellbar.\n")
+    print(f"\n   {pw}\n\n   ≈ {bits:.0f} bits of entropy. Put it in your password manager – it can't be recovered.\n")
 
 
 def get_passphrase(confirm: bool) -> str:
     pw = os.environ.get("BLOG_PASSPHRASE")
     if pw is None:
         pw = getpass.getpass("Passphrase: ")
-        if confirm and getpass.getpass("Wiederholen: ") != pw:
-            sys.exit("❌ Passphrasen stimmen nicht überein.")
+        if confirm and getpass.getpass("Repeat: ") != pw:
+            sys.exit("❌ Passphrases don't match.")
     bits, how = estimate_bits(pw)
     if bits < MIN_BITS:
-        sys.exit(f"❌ Passphrase zu schwach: ≈ {bits:.0f} Bit ({how}), nötig sind {MIN_BITS}.\n"
-                 f"   Tipp: python encrypt.py --generate")
-    print(f"   Passphrase: ≈ {bits:.0f} Bit ({how}) ✓")
+        sys.exit(f"❌ Passphrase too weak: ≈ {bits:.0f} bits ({how}), {MIN_BITS} are required.\n"
+                 f"   Tip: python encrypt.py --generate")
+    print(f"   Passphrase: ≈ {bits:.0f} bits ({how}) ✓")
     return pw
 
 
@@ -118,12 +118,12 @@ def derive_key(pw: str, salt: bytes, m: int = ARGON_M, t: int = ARGON_T) -> byte
 
 
 def random_title() -> str:
-    """Öffentlicher Zufallstitel im Funkspruch-Stil, z. B. 'KQWZE TRMBA LPXNH'."""
+    """Public random title in the style of a radio message, e.g. 'KQWZE TRMBA LPXNH'."""
     return " ".join("".join(secrets.choice(TITLE_ALPHABET) for _ in range(5)) for _ in range(3))
 
 
 def pad(payload: dict) -> bytes:
-    """JSON auf das nächste Vielfache von PAD_BLOCK auffüllen (Feld 'pad' wird beim Lesen ignoriert)."""
+    """Pad JSON to the next multiple of PAD_BLOCK (the field 'pad' is ignored when reading)."""
     raw = json.dumps({**payload, "pad": ""}, ensure_ascii=False).encode("utf-8")
     target = -(-len(raw) // PAD_BLOCK) * PAD_BLOCK
     return json.dumps({**payload, "pad": " " * (target - len(raw))}, ensure_ascii=False).encode("utf-8")
@@ -154,7 +154,7 @@ def find_sources() -> list[tuple[str, Path]]:
         elif p.is_dir() and (p / "index.md").exists():
             imgs = [f.name for f in p.iterdir() if f.is_file() and f.name != "index.md"]
             if imgs:
-                print(f"   ⚠ {p.name}/: Bilder ({', '.join(imgs)}) werden NICHT verschlüsselt und nicht veröffentlicht.")
+                print(f"   ⚠ {p.name}/: images ({', '.join(imgs)}) are NOT encrypted and not published.")
             out.append((p.name, p / "index.md"))
     return out
 
@@ -180,11 +180,11 @@ def write_post(dest: Path, meta: dict, enc: dict, title: str) -> None:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Geheime Posts lokal verschlüsseln")
-    ap.add_argument("--force", action="store_true", help="alle Posts neu verschlüsseln")
-    ap.add_argument("--generate", action="store_true", help="Diceware-Passphrase erzeugen")
-    ap.add_argument("--check", action="store_true", help="nur Passphrase-Stärke prüfen")
-    ap.add_argument("--new-titles", action="store_true", help="allen Posts neue Zufallstitel geben (impliziert --force)")
+    ap = argparse.ArgumentParser(description="Encrypt secret posts locally")
+    ap.add_argument("--force", action="store_true", help="encrypt all posts again")
+    ap.add_argument("--generate", action="store_true", help="create a Diceware passphrase")
+    ap.add_argument("--check", action="store_true", help="only check the strength of the passphrase")
+    ap.add_argument("--new-titles", action="store_true", help="give all posts new random titles (implies --force)")
     args = ap.parse_args()
     if args.new_titles:
         args.force = True
@@ -197,7 +197,7 @@ def main() -> None:
 
     sources = find_sources()
     if not sources:
-        print(f"Keine Posts in {SECRET_DIR}/ gefunden.")
+        print(f"No posts found in {SECRET_DIR}/.")
         return
 
     mapping = load_map()
@@ -208,21 +208,21 @@ def main() -> None:
         if args.force or not entry or not dest.exists() or src.stat().st_mtime > entry.get("mtime", 0):
             todo.append((name, src))
     if not todo:
-        print("✓ Alles aktuell – nichts zu verschlüsseln.")
+        print("✓ Everything up to date – nothing to encrypt.")
         return
 
-    print(f"🔐 {len(todo)} Post(s) zu verschlüsseln.")
+    print(f"🔐 {len(todo)} post(s) to encrypt.")
     pw = get_passphrase(confirm=True)
 
-    # Schutz vor Tippfehlern: dieselbe Passphrase muss bestehende Einträge öffnen
+    # Protection against typos: the same passphrase must open existing entries
     existing = [POSTS_DIR / f"{e['slug']}.md" for e in mapping.values()]
     existing = [p for p in existing if p.exists()]
     if existing and not args.force:
         try:
             decrypt_file(pw, existing[0])
         except InvalidTag:
-            sys.exit("❌ Diese Passphrase öffnet die bestehenden Einträge nicht.\n"
-                     "   Tippfehler? Für einen Schlüsselwechsel: python encrypt.py --force")
+            sys.exit("❌ This passphrase doesn't open the existing entries.\n"
+                     "   Typo? To change the key: python encrypt.py --force")
 
     POSTS_DIR.mkdir(exist_ok=True)
     md = markdown.Markdown(extensions=MD_EXTENSIONS)
@@ -240,12 +240,12 @@ def main() -> None:
             slug = f"{d:%Y-%m-%d}-x{secrets.token_hex(4)}" if d.year > 1 else f"x{secrets.token_hex(6)}"
         dest = POSTS_DIR / f"{slug}.md"
         write_post(dest, meta, encrypt_payload(pw, payload), title)
-        assert decrypt_file(pw, dest)["html"] == payload["html"], "Rundlauf-Prüfung fehlgeschlagen"
+        assert decrypt_file(pw, dest)["html"] == payload["html"], "round-trip check failed"
         mapping[name] = {"slug": slug, "title": title, "mtime": src.stat().st_mtime}
-        print(f"   ✓ {name} → {dest}  „{title}“")
+        print(f"   ✓ {name} → {dest}  '{title}'")
 
     MAP_FILE.write_text(json.dumps(mapping, indent=2, ensure_ascii=False), encoding="utf-8")
-    print("\n✅ Fertig. Jetzt: python build.py && git add posts && git commit && git push")
+    print("\n✅ Done. Now: python build.py && git add posts && git commit && git push")
 
 
 if __name__ == "__main__":

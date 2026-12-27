@@ -1,4 +1,4 @@
-# Build-Output
+# Build output
 public/
 dist/
 site/
@@ -26,13 +26,13 @@ pip-log.txt
 *~
 .DS_Store
 
-# Umgebungsvariablen
+# Environment variables
 .env
 .env.local
 
 # Logs
 *.log
 
-# Klartext geheimer Posts
+# Plain text of secret posts
 secret/
 tools/eff_large_wordlist.txt
