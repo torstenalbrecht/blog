@@ -1,5 +1,3 @@
-**English** · [Deutsch](README.de.md)
-
 # Blog
 
 A static blog generator written in Python. Markdown in, HTML out: no framework and no database. Posts can be encrypted
